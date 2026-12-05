@@ -52,32 +52,20 @@ try {
 // the DNS answer
 mountAnswer({ root: $('#ask'), fleet, reduced: REDUCED, isStatic: opts.isStatic, againEl: $('#again') });
 
-// the mesh: Three.js only once the band is near, a flat diagram when WebGL is missing or fails.
-// Three r187 needs WebGL2; probing a throwaway canvas first keeps Three from logging a context error.
-function hasWebGL2() {
-  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
-}
+// the mesh: a perspective drawing on a 2D canvas, so it is 3D with or without WebGL; loaded once
+// the band is near
 const meshSection = $('#mesh');
 let meshStarted = false;
-async function startMesh() {
-  if (meshStarted) return;
+new IntersectionObserver(async ([e]) => {
+  if (!e.isIntersecting || meshStarted) return;
   meshStarted = true;
-  const args = { stage: $('#mesh-stage'), canvas: $('#mesh-canvas'), labelsEl: $('#mesh-labels'), svg: $('#mesh-flat'), fleet, reduced: REDUCED };
-  const flat = async () => {
-    const { mountFlatMesh } = await import('./mesh-flat.js');
-    meshSection.classList.add('flat');
-    mountFlatMesh(args);
-  };
-  if (!hasWebGL2()) { await flat(); return; }
   try {
-    const { mountMesh } = await import('./mesh.js');
-    mountMesh(args);
+    const { mountMesh } = await import('./mesh2d.js');
+    mountMesh({ stage: $('#mesh-stage'), canvas: $('#mesh-canvas'), labelsEl: $('#mesh-labels'), fleet, reduced: REDUCED });
   } catch (err) {
-    console.warn('k8gb: 3D mesh unavailable, showing the flat diagram', err);
-    await flat();
+    console.warn('k8gb: mesh unavailable', err);
   }
-}
-new IntersectionObserver(([e]) => { if (e.isIntersecting) startMesh(); }, { rootMargin: '100% 0px' }).observe(meshSection);
+}, { rootMargin: '100% 0px' }).observe(meshSection);
 
 // copy command
 const copyBtn = $('.cmd button');
