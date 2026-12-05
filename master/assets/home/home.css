@@ -11,6 +11,7 @@
 @property --size { syntax: '<length>'; inherits: true; initial-value: 30px; }
 @keyframes k8-ttl { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 176; } }
 @keyframes k8-rise { from { opacity: 0; transform: translateY(32px); } }
+@keyframes k8-hit { 40% { transform: scale(1.7); } }
 html { view-transition-name: none; }
 ::view-transition-group(*) { animation-duration: .24s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
 
@@ -43,10 +44,10 @@ html { view-transition-name: none; }
 
   /* ---------- hero: the traffic view (header and tabs sit above it) ---------- */
   .hero { position: relative; height: max(600px, calc(100dvh - 96px)); overflow: hidden; isolation: isolate; }
-  #field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+  /* the globe canvas: a sideways drag turns it, an up-and-down swipe still scrolls the page */
+  #field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; touch-action: pan-y; }
   .grain { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .38 0 0 0 0 .32 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  .k8-navline { position: absolute; top: 0; left: 0; right: 0; height: 0; }
 
   .copy { position: absolute; z-index: 4; left: var(--gutter); top: 15%; width: min(46vw, 640px); pointer-events: none; }
   .copy > * { pointer-events: auto; }
@@ -77,25 +78,32 @@ html { view-transition-name: none; }
   .hint { font: 400 13.5px/1.4 var(--sans); color: var(--ink-3); text-align: right; max-width: 38ch; view-transition-name: hint; }
   .hint b { color: var(--ink); font-weight: 600; }
 
-  /* clusters are real buttons laid over the field */
+  /* clusters are real buttons laid over the globe */
   #poles { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-  .pole { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; pointer-events: auto; }
-  .pole .ring { position: absolute; inset: 0; width: 64px; height: 64px; transform: rotate(-90deg); }
+  .pole { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; pointer-events: auto; }
+  .pole .ring { position: absolute; inset: 0; width: 48px; height: 48px; transform: rotate(-90deg); }
   .pole .ring circle { fill: none; stroke-width: 1.5; }
   .pole .track { stroke: rgba(220, 0, 50, .22); }
   .pole .ttl { stroke: var(--red); stroke-dasharray: 176; stroke-dashoffset: 176; }
   .pole.draining .ttl { animation: k8-ttl var(--drain, 2.4s) linear forwards; }
-  .pole .core { width: 16px; height: 16px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 7px rgba(220, 0, 50, .12), 0 0 34px 6px rgba(220, 0, 50, .35); transition: transform .2s var(--out), background .3s var(--out), box-shadow .3s var(--out); }
+  .pole .core { width: 13px; height: 13px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 7px rgba(220, 0, 50, .12), 0 0 34px 6px rgba(220, 0, 50, .35); transition: transform .2s var(--out), background .3s var(--out), box-shadow .3s var(--out); }
   .pole:hover .core { transform: scale(1.25); }
   .pole.down .core { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ghost); }
   .pole.down .track { stroke: var(--ghost); stroke-dasharray: 2 5; }
-  .tag { position: absolute; left: 54px; top: 50%; transform: translateY(-50%); padding: 9px 13px 9px 11px; border-radius: 12px; background: rgba(244, 241, 234, .9); backdrop-filter: blur(3px); box-shadow: 0 0 0 1px var(--line), 0 10px 24px -14px rgba(60, 40, 20, .45); display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 12px; row-gap: 3px; white-space: nowrap; text-align: left; pointer-events: none; }
+  .tag { position: absolute; left: 40px; top: 50%; transform: translateY(calc(-50% + var(--dy, 0px))); padding: 6px 11px 6px 9px; border-radius: 10px; background: rgba(244, 241, 234, .9); backdrop-filter: blur(3px); box-shadow: 0 0 0 1px var(--line), 0 10px 24px -14px rgba(60, 40, 20, .45); display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 8px; row-gap: 3px; white-space: nowrap; text-align: left; pointer-events: none; }
   .tag b { font-family: var(--data); font-variation-settings: "MONO" 1; font-size: 13.5px; font-weight: 500; color: var(--ink); }
-  .tag .share { grid-row: span 2; font: 400 38px/1 var(--serif); color: var(--red); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .tag .share { grid-row: span 2; font: 400 26px/1 var(--serif); color: var(--red); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .tag .pods { font: 400 12.5px/1 var(--sans); color: var(--ink-3); }
-  .pole.flip .tag { left: auto; right: 54px; }
+  .pole.flip .tag { left: auto; right: 40px; }
   .pole.down .tag .share { color: var(--ink-3); }
   .pole.down .tag b { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--red); }
+  /* pods only when something is wrong: four "3/3 pods ready" lines would crowd the globe */
+  .pole:not(.down):not(.draining) .tag .pods { display: none; }
+  /* a cluster on the far side of the globe fades out but stays in the tab order */
+  .pole > * { transition: opacity .3s var(--out); }
+  .pole.behind { pointer-events: none; }
+  .pole.behind > * { opacity: 0; }
+  .pole.hit .core { animation: k8-hit .6s var(--out); }
 
   /* ---------- ask: the DNS answer ---------- */
   h2 { font: 400 clamp(46px, 5.2vw, 80px)/.95 var(--serif); letter-spacing: -.025em; text-wrap: balance; color: var(--ink); }
@@ -150,6 +158,33 @@ html { view-transition-name: none; }
   .mesh-flat polygon { fill: var(--red); stroke: var(--red-deep); stroke-width: 1; transition: fill .3s var(--out); }
   .mesh-flat g.down polygon { fill: #CFC7BC; stroke: var(--ghost); }
 
+  /* ---------- adopters: one quiet strip of logos under the hero ---------- */
+  .adopters { border-top: 1px solid var(--line); padding: 36px var(--gutter) 40px; }
+  .adopters-in { max-width: 1240px; margin-inline: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px 56px; align-items: center; }
+  .adopters-h { font: 600 12.5px/1.35 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); max-width: 13ch; }
+  .logos { list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 26px 40px; }
+  /* Logos are shown as their owners publish them: resized only, no filters (envio's brand
+     licence forbids effects, so the rule is the same for every logo). --h evens out the
+     optical size of art with different padding and proportions. */
+  .logos img { display: block; height: var(--h, 30px); width: auto; }
+  .logos .name { font: 600 19px/1 var(--sans); letter-spacing: -.01em; color: var(--ink-2); white-space: nowrap; }
+  .adopters-note { grid-column: 1 / -1; font: 400 13.5px/1.5 var(--sans); color: var(--ink-3); }
+  .adopters-note a { color: var(--ink); font-weight: 600; }
+
+  /* ---------- fits: the DNS providers and Kubernetes resources k8gb works with ---------- */
+  .fits { border-top: 1px solid var(--line); padding: 96px var(--gutter) 88px; }
+  .fits > * { max-width: 1240px; margin-inline: auto; }
+  .fits-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 64px; align-items: end; }
+  .fits-lists { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 40px 64px; margin-top: 64px; }
+  .fits-group h3 { font: 600 12.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .fits-group ul { list-style: none; display: grid; column-gap: 32px; margin-top: 16px; border-bottom: 1px solid var(--line); }
+  .fits-dns ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(4, auto); }
+  .fits-group li { border-top: 1px solid var(--line); }
+  .fits-group a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; font: 500 16.5px/1.3 var(--sans); color: var(--ink); text-decoration: none; }
+  .fits-group a::after { content: "\2192"; color: var(--ink-3); transition: transform .2s var(--out), color .2s var(--out); }
+  .fits-group a:hover::after { transform: translateX(4px); color: var(--red-deep); }
+  .fits-group p { margin-top: 14px; font: 400 14.5px/1.5 var(--sans); color: var(--ink-3); }
+
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .rise { animation: k8-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
@@ -181,8 +216,10 @@ html { view-transition-name: none; }
     .hint { text-align: left; }
     .cmd code { font-size: 13.5px; padding: 15px 12px 15px 14px; }
     .cmd button { min-height: 44px; }
-    .pole .tag, .pole.flip .tag { left: 50%; right: auto; top: 46px; transform: translateX(-50%); grid-template-columns: auto; justify-items: center; text-align: center; padding: 7px 10px; }
-    .tag .share { grid-row: auto; font-size: 28px; }
+    /* labels sit 30px off the mark on phones (globe.js uses the same gap) */
+    .tag { left: 30px; padding: 5px 9px; }
+    .pole.flip .tag { right: 30px; }
+    .tag .share { font-size: 20px; }
     h2 { font-size: clamp(40px, 11vw, 56px); }
     .ask { padding: 72px var(--gutter) 64px; }
     .ask-head { grid-template-columns: 1fr; gap: 20px; }
@@ -194,6 +231,13 @@ html { view-transition-name: none; }
     .mesh { grid-template-columns: 1fr; padding: 64px var(--gutter); }
     .mesh-stage { order: -1; height: 440px; min-height: 0; }
     .mesh-status { font-size: 28px; }
+    .adopters-in { grid-template-columns: 1fr; }
+    .adopters-h { max-width: none; }
+    .logos { justify-content: flex-start; gap: 22px 32px; }
+    .fits { padding: 72px var(--gutter) 64px; }
+    .fits-head, .fits-lists { grid-template-columns: 1fr; }
+    .fits-lists { margin-top: 40px; }
+    .fits-dns ul { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -201,5 +245,3 @@ html { view-transition-name: none; }
     .pole.draining .ttl { animation: none; stroke-dashoffset: 88; }
   }
 }
-
-.no-webgl .k8-home .hero { background: radial-gradient(60% 70% at 75% 45%, rgba(220, 0, 50, .08), transparent 70%); }

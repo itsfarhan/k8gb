@@ -153,3 +153,7 @@ You can also find recordings from our community meetings at [k8gb youtube channe
 ## Contributing
 
 See [CONTRIBUTING](https://www.k8gb.io/latest/CONTRIBUTING/index.md)
+
+______________________________________________________________________
+
+We are a [Cloud Native Computing Foundation](https://www.cncf.io/) project.

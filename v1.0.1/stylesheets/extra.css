@@ -5,7 +5,8 @@
    rules also cover Zensical's markup, so the same file can later be copied into each
    version folder. That is why it only relies on markup they all share:
      - md-* classes and the data-md-color-scheme / data-md-color-primary attributes;
-     - k8gb's own classes (.star-*, .md-header__star*, .disable-logo).
+     - k8gb's own classes (.star-*, .md-header__star*, .disable-logo). The header and footer
+       partials' .k8-bar* and .k8-footer* rules live in overrides/partials/chrome-styles.html.
    Theme variables come first; component rules only where variables can't reach.
    Selectors pair [data-md-color-scheme] with [data-md-color-primary] so they outrank the
    palette stylesheet whatever primary colour a version was built with. */
@@ -23,6 +24,8 @@
   --k8-mono: "Recursive", ui-monospace, monospace;
   --k8-radius: 12px;
   --k8-out: cubic-bezier(.16, 1, .3, 1);
+  /* The footer's CNCF logo keeps its colours here; see overrides/partials/chrome-styles.html. */
+  --k8-cncf-filter: none;
 }
 
 [data-md-color-scheme="default"],
@@ -183,6 +186,30 @@
 .md-tabs__link:is(:hover, :focus) { color: var(--k8-ink); }
 .md-tabs__item--active { box-shadow: inset 0 -2px 0 var(--k8-red); }
 .md-tabs__item--active .md-tabs__link { color: var(--k8-ink); }
+
+/* Versions up to v1.1.0 keep the theme's tabs row under the header, and the theme hides that row once
+   you scroll. Pin it under the header instead, the way the theme's navigation.tabs.sticky does, and
+   hand the header's scroll shadow to the row. The theme's script sets each sidebar's top and height
+   inline from the header's height alone, so moving the sidebars below the row needs !important and a
+   cap on their scroll areas. */
+@media screen and (min-width: 76.25em) {
+  .md-container > .md-tabs {
+    position: sticky;
+    top: 2.4rem;
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    backdrop-filter: saturate(1.4) blur(12px);
+  }
+  .md-tabs[hidden] { pointer-events: auto; }
+  .md-tabs[hidden] .md-tabs__link { opacity: 1; transform: none; }
+  .md-container > .md-tabs ~ .md-main .md-sidebar { top: 4.8rem !important; }
+  .md-container > .md-tabs ~ .md-main .md-sidebar__scrollwrap { max-height: calc(100vh - 7.2rem); }
+  .md-container > .md-tabs ~ .md-main .md-typeset :target { --md-scroll-margin: 6rem; }
+  /* At the end of a page the lowered sidebars reach past the content by part of the row's height, so
+     the footer stacks above them. */
+  .md-container > .md-tabs ~ .md-footer { position: relative; z-index: 1; }
+  .md-header:has(~ .md-container > .md-tabs) { box-shadow: 0 1px 0 var(--k8-line); }
+  .md-header--shadow ~ .md-container > .md-tabs { box-shadow: 0 1px 0 var(--k8-line), var(--k8-shadow); }
+}
 
 .md-version__current {
   padding: .22rem .5rem;

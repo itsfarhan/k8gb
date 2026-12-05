@@ -1,4 +1,4 @@
-# k8gb
+# K8GB - Kubernetes Global Balancer
 
 > Cloud native global load balancing solution for Kubernetes
 
@@ -161,6 +161,10 @@ You can also find recordings from our community meetings at [k8gb youtube channe
 ## Contributing
 
 See [CONTRIBUTING](https://www.k8gb.io/latest/CONTRIBUTING/index.md)
+
+______________________________________________________________________
+
+We are a [Cloud Native Computing Foundation](https://www.cncf.io/) project.
 
 # K8GB
 
