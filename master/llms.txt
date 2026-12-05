@@ -1,4 +1,4 @@
-# K8GB - Kubernetes Global Balancer
+# k8gb
 
 > Cloud native global load balancing solution for Kubernetes
 

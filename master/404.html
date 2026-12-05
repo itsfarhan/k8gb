@@ -2,7 +2,7 @@
 
 <!doctype html>
 <html lang="en" class="no-js">
-  <head>
+  <head><meta name="robots" content="noindex">
     
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -17,19 +17,19 @@
         
       
       
-      <link rel="icon" href="/master/images/k8gb-icon-color.svg">
+      <link rel="icon" href="/images/k8gb-icon-color.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
-        <title>K8GB - Kubernetes Global Balancer</title>
+        <title>k8gb</title>
       
     
     
-      <link rel="stylesheet" href="/master/assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="/assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="/master/assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="/assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -48,14 +48,17 @@
       
     
     
-      <link rel="stylesheet" href="/master/stylesheets/extra.css">
+      <link rel="stylesheet" href="/stylesheets/extra.css">
     
-    <script>__md_scope=new URL("/master",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("/",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
     
     
+  
+  
+
   </head>
   
   
@@ -85,7 +88,7 @@
     
     
       <!-- K8GB Custom Header with Mobile Navigation and Star Button -->
-<header class="md-header" data-md-component="header">
+<aside class="md-banner" data-k8-preview><div class="md-banner__inner md-grid md-typeset">Preview of the redesign proposed in <a href="https://github.com/k8gb-io/k8gb/issues/2686" style="white-space:nowrap">k8gb-io/k8gb#2686</a>. The real site is <a href="https://k8gb.io" style="white-space:nowrap">k8gb.io</a>.</div></aside><header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
     <!-- Mobile navigation button -->
     <label class="md-header__button md-icon" for="__drawer">
@@ -93,9 +96,9 @@
     </label>
     
     <!-- Logo -->
-    <a href="https://k8gb.io/master" title="K8GB - Kubernetes Global Balancer" class="md-header__button md-logo" aria-label="K8GB - Kubernetes Global Balancer" data-md-component="logo">
+    <a href="https://k8gb.io/" title="k8gb" class="md-header__button md-logo" aria-label="k8gb" data-md-component="logo">
       
-  <img src="/master/images/k8gb-icon-color.svg" alt="logo">
+  <img src="/images/k8gb-icon-color.svg" alt="logo">
 
     </a>
     
@@ -104,7 +107,15 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            K8GB - Kubernetes Global Balancer
+            k8gb
+          </span>
+        </div>
+        <!-- Page title: the theme swaps it in for the site name once you scroll past the page heading -->
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              
+            
           </span>
         </div>
       </div>
@@ -211,6 +222,7 @@
     <div class="md-container" data-md-component="container">
       
       
+  
         
           
             
@@ -226,7 +238,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="/master/." class="md-tabs__link">
+        <a href="/." class="md-tabs__link">
           
   
   
@@ -248,7 +260,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="/master/blog/" class="md-tabs__link">
+        <a href="/blog/" class="md-tabs__link">
           
   
   
@@ -268,6 +280,8 @@
           
         
       
+  
+
       <main class="md-main" data-md-component="main">
         <div class="md-main__inner md-grid">
           
@@ -284,12 +298,12 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="/master/." title="K8GB - Kubernetes Global Balancer" class="md-nav__button md-logo" aria-label="K8GB - Kubernetes Global Balancer" data-md-component="logo">
+    <a href="/." title="k8gb" class="md-nav__button md-logo" aria-label="k8gb" data-md-component="logo">
       
-  <img src="/master/images/k8gb-icon-color.svg" alt="logo">
+  <img src="/images/k8gb-icon-color.svg" alt="logo">
 
     </a>
-    K8GB - Kubernetes Global Balancer
+    k8gb
   </label>
   
     <div class="md-nav__source">
@@ -363,7 +377,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="/master/." class="md-nav__link ">
+            <a href="/." class="md-nav__link ">
               
   
   
@@ -407,7 +421,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/intro/" class="md-nav__link">
+      <a href="/intro/" class="md-nav__link">
         
   
   
@@ -435,7 +449,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/tutorials/" class="md-nav__link">
+      <a href="/tutorials/" class="md-nav__link">
         
   
   
@@ -463,7 +477,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/components/" class="md-nav__link">
+      <a href="/components/" class="md-nav__link">
         
   
   
@@ -491,7 +505,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/strategy/" class="md-nav__link">
+      <a href="/strategy/" class="md-nav__link">
         
   
   
@@ -591,7 +605,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/deploy_route53/" class="md-nav__link">
+      <a href="/deploy_route53/" class="md-nav__link">
         
   
   
@@ -619,7 +633,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/deploy_azuredns/" class="md-nav__link">
+      <a href="/deploy_azuredns/" class="md-nav__link">
         
   
   
@@ -647,7 +661,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/provider_gcp/" class="md-nav__link">
+      <a href="/provider_gcp/" class="md-nav__link">
         
   
   
@@ -675,7 +689,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/deploy_infoblox/" class="md-nav__link">
+      <a href="/deploy_infoblox/" class="md-nav__link">
         
   
   
@@ -703,7 +717,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/deploy_ns1/" class="md-nav__link">
+      <a href="/deploy_ns1/" class="md-nav__link">
         
   
   
@@ -731,7 +745,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/deploy_windowsdns/" class="md-nav__link">
+      <a href="/deploy_windowsdns/" class="md-nav__link">
         
   
   
@@ -759,7 +773,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/deploy_cloudflare/" class="md-nav__link">
+      <a href="/deploy_cloudflare/" class="md-nav__link">
         
   
   
@@ -787,7 +801,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/provider_rfc2136/" class="md-nav__link">
+      <a href="/provider_rfc2136/" class="md-nav__link">
         
   
   
@@ -893,7 +907,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/resource_ref/" class="md-nav__link">
+      <a href="/resource_ref/" class="md-nav__link">
         
   
   
@@ -921,7 +935,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/address_discovery/" class="md-nav__link">
+      <a href="/address_discovery/" class="md-nav__link">
         
   
   
@@ -949,7 +963,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/exposed-hostnames/" class="md-nav__link">
+      <a href="/exposed-hostnames/" class="md-nav__link">
         
   
   
@@ -977,7 +991,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/dynamic_geotags/" class="md-nav__link">
+      <a href="/dynamic_geotags/" class="md-nav__link">
         
   
   
@@ -1005,7 +1019,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/dynamic_zones/" class="md-nav__link">
+      <a href="/dynamic_zones/" class="md-nav__link">
         
   
   
@@ -1033,7 +1047,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/multizone/" class="md-nav__link">
+      <a href="/multizone/" class="md-nav__link">
         
   
   
@@ -1061,7 +1075,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/exposing_dns/" class="md-nav__link">
+      <a href="/exposing_dns/" class="md-nav__link">
         
   
   
@@ -1161,7 +1175,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/local/" class="md-nav__link">
+      <a href="/local/" class="md-nav__link">
         
   
   
@@ -1189,7 +1203,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/local-kuar/" class="md-nav__link">
+      <a href="/local-kuar/" class="md-nav__link">
         
   
   
@@ -1217,7 +1231,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/ai-inference-demo/" class="md-nav__link">
+      <a href="/ai-inference-demo/" class="md-nav__link">
         
   
   
@@ -1245,7 +1259,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/rollback_procedures/" class="md-nav__link">
+      <a href="/rollback_procedures/" class="md-nav__link">
         
   
   
@@ -1341,7 +1355,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/metrics/" class="md-nav__link">
+      <a href="/metrics/" class="md-nav__link">
         
   
   
@@ -1369,7 +1383,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/traces/" class="md-nav__link">
+      <a href="/traces/" class="md-nav__link">
         
   
   
@@ -1471,7 +1485,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/admiralty/" class="md-nav__link">
+      <a href="/admiralty/" class="md-nav__link">
         
   
   
@@ -1499,7 +1513,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/liqo/" class="md-nav__link">
+      <a href="/liqo/" class="md-nav__link">
         
   
   
@@ -1527,7 +1541,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/rancher/" class="md-nav__link">
+      <a href="/rancher/" class="md-nav__link">
         
   
   
@@ -1555,7 +1569,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/crossplane_globalapp/" class="md-nav__link">
+      <a href="/crossplane_globalapp/" class="md-nav__link">
         
   
   
@@ -1583,7 +1597,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/lbservice-integration/" class="md-nav__link">
+      <a href="/lbservice-integration/" class="md-nav__link">
         
   
   
@@ -1687,7 +1701,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/splitbrain/" class="md-nav__link">
+      <a href="/splitbrain/" class="md-nav__link">
         
   
   
@@ -1715,7 +1729,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/partial-deployment/" class="md-nav__link">
+      <a href="/partial-deployment/" class="md-nav__link">
         
   
   
@@ -1743,7 +1757,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/service_upgrade/" class="md-nav__link">
+      <a href="/service_upgrade/" class="md-nav__link">
         
   
   
@@ -1771,7 +1785,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/migration_acceptance/" class="md-nav__link">
+      <a href="/migration_acceptance/" class="md-nav__link">
         
   
   
@@ -1799,7 +1813,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/wrr_caveats/" class="md-nav__link">
+      <a href="/wrr_caveats/" class="md-nav__link">
         
   
   
@@ -1827,7 +1841,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/proxy_externaldns/" class="md-nav__link">
+      <a href="/proxy_externaldns/" class="md-nav__link">
         
   
   
@@ -1935,7 +1949,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/CONTRIBUTING/" class="md-nav__link">
+      <a href="/CONTRIBUTING/" class="md-nav__link">
         
   
   
@@ -1963,7 +1977,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/CONTRIBUTOR_LADDER/" class="md-nav__link">
+      <a href="/CONTRIBUTOR_LADDER/" class="md-nav__link">
         
   
   
@@ -1991,7 +2005,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/MEMBERS/" class="md-nav__link">
+      <a href="/MEMBERS/" class="md-nav__link">
         
   
   
@@ -2019,7 +2033,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/AI_POLICY/" class="md-nav__link">
+      <a href="/AI_POLICY/" class="md-nav__link">
         
   
   
@@ -2047,7 +2061,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/GOVERNANCE/" class="md-nav__link">
+      <a href="/GOVERNANCE/" class="md-nav__link">
         
   
   
@@ -2075,7 +2089,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/CODE_OF_CONDUCT/" class="md-nav__link">
+      <a href="/CODE_OF_CONDUCT/" class="md-nav__link">
         
   
   
@@ -2103,7 +2117,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/SECURITY/" class="md-nav__link">
+      <a href="/SECURITY/" class="md-nav__link">
         
   
   
@@ -2131,7 +2145,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/ADOPTERS/" class="md-nav__link">
+      <a href="/ADOPTERS/" class="md-nav__link">
         
   
   
@@ -2205,7 +2219,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="/master/blog/" class="md-nav__link ">
+            <a href="/blog/" class="md-nav__link ">
               
   
   
@@ -2250,6 +2264,10 @@
   
     
     
+      
+        
+      
+        
       
         
       
@@ -2311,7 +2329,37 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/blog/archive/2026/" class="md-nav__link">
+      <a href="/blog/archive/2026/12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    December 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="/blog/archive/2026/05/" class="md-nav__link">
         
   
   
@@ -2341,7 +2389,37 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/blog/archive/2025/" class="md-nav__link">
+      <a href="/blog/archive/2026/03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    March 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="/blog/archive/2025/12/" class="md-nav__link">
         
   
   
@@ -2378,6 +2456,10 @@
   
     
     
+      
+        
+      
+        
       
         
       
@@ -2441,7 +2523,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/blog/category/community/" class="md-nav__link">
+      <a href="/blog/category/community/" class="md-nav__link">
         
   
   
@@ -2471,7 +2553,67 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/blog/category/technical-deep-dive/" class="md-nav__link">
+      <a href="/blog/category/integrations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integrations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="/blog/category/releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="/blog/category/technical-deep-dive/" class="md-nav__link">
         
   
   
@@ -2501,7 +2643,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/blog/category/tutorials/" class="md-nav__link">
+      <a href="/blog/category/tutorials/" class="md-nav__link">
         
   
   
@@ -2601,7 +2743,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/blog/author/elohmrow/" class="md-nav__link">
+      <a href="/blog/author/elohmrow/" class="md-nav__link">
         
   
   
@@ -2631,7 +2773,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/blog/author/itsfarhan/" class="md-nav__link">
+      <a href="/blog/author/itsfarhan/" class="md-nav__link">
         
   
   
@@ -2661,7 +2803,7 @@
   
   
     <li class="md-nav__item">
-      <a href="/master/blog/author/ytsarev/" class="md-nav__link">
+      <a href="/blog/author/ytsarev/" class="md-nav__link">
         
   
   
@@ -2764,11 +2906,11 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "/master", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.expand", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.action.edit"], "search": "/master/assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "/", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.expand", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.action.edit"], "search": "/assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
   
-      <script src="/master/assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="/assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   
