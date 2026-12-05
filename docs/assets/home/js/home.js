@@ -38,23 +38,25 @@ function renderStatus(_s, change = {}) {
 fleet.subscribe(renderStatus);
 renderStatus();
 
-// hero field (Three.js); the docs header sits above the hero, so the nav line is the hero's top edge
-let field = null;
+// hero globe (2D canvas, so it draws without WebGL); its field lines draw themselves in
 try {
-  const { mountField } = await import('./field.js');
-  field = mountField({
-    hero: $('.hero'), canvas: $('#field'), polesEl: $('#poles'), stageEl: $('#stage'), navEl: $('.k8-navline'),
-    maskEls: [$('.copy'), $('.run'), $('.control')], fleet, reduced: REDUCED, drainMs: REDUCED ? 0 : DRAIN_MS,
+  const { mountGlobe } = await import('./globe.js');
+  mountGlobe({
+    hero: $('.hero'), canvas: $('#field'), polesEl: $('#poles'), stageEl: $('#stage'),
+    fleet, reduced: REDUCED, drainMs: REDUCED ? 0 : DRAIN_MS,
   });
 } catch (err) {
-  document.documentElement.classList.add('no-webgl');
-  console.warn('k8gb: hero field unavailable', err);
+  console.warn('k8gb: hero globe unavailable', err);
 }
 
 // the DNS answer
 mountAnswer({ root: $('#ask'), fleet, reduced: REDUCED, isStatic: opts.isStatic, againEl: $('#again') });
 
-// the mesh: Three.js only once the band is near, a flat diagram when WebGL is missing or fails
+// the mesh: Three.js only once the band is near, a flat diagram when WebGL is missing or fails.
+// Three r187 needs WebGL2; probing a throwaway canvas first keeps Three from logging a context error.
+function hasWebGL2() {
+  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+}
 const meshSection = $('#mesh');
 let meshStarted = false;
 async function startMesh() {
@@ -66,7 +68,7 @@ async function startMesh() {
     meshSection.classList.add('flat');
     mountFlatMesh(args);
   };
-  if (document.documentElement.classList.contains('no-webgl')) { await flat(); return; }
+  if (!hasWebGL2()) { await flat(); return; }
   try {
     const { mountMesh } = await import('./mesh.js');
     mountMesh(args);
@@ -90,7 +92,6 @@ copyBtn.addEventListener('click', async () => {
 if (!REDUCED && Motion) {
   const { animate, stagger, inView } = Motion;
   const all = sel => home.querySelectorAll(sel);
-  if (field?.uniforms) animate(field.uniforms.uGrow, { value: 1 }, { duration: 2.2, ease: EASE });
   animate(all('h1 .ln > span'), { transform: ['translateY(105%)', 'translateY(0)'] }, { duration: .9, delay: stagger(.09, { startDelay: .15 }), ease: EASE });
   animate(all('.lede, .foot'), { opacity: [0, 1], transform: ['translateY(14px)', 'translateY(0)'] }, { duration: .8, delay: stagger(.1, { startDelay: .45 }), ease: EASE });
   animate(all('.pole'), { opacity: [0, 1], transform: ['translate(-50%,-50%) scale(.9)', 'translate(-50%,-50%) scale(1)'] }, { duration: .7, delay: stagger(.08, { startDelay: .6 }), ease: EASE });
