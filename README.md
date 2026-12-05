@@ -186,3 +186,12 @@ k8gb is tested with the following environment options and integration scenarios.
 ## Contributing
 
 See [CONTRIBUTING](CONTRIBUTING.md)
+
+---
+
+<!-- One logo per colour mode: GitHub and the docs site both hide the image whose #gh-*-mode-only fragment doesn't match. -->
+<p align="center">We are a <a href="https://www.cncf.io/">Cloud Native Computing Foundation</a> project.</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cncf/artwork/main/other/cncf/horizontal/color/cncf-color.svg#gh-light-mode-only" alt="CNCF logo" width="300">
+  <img src="https://raw.githubusercontent.com/cncf/artwork/main/other/cncf/horizontal/color-whitetext/cncf-color-whitetext.svg#gh-dark-mode-only" alt="CNCF logo" width="300">
+</p>

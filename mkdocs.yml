@@ -213,7 +213,15 @@ extra_css:
 extra:
   version:
     provider: mike
-copyright: © 2025 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/legal/trademark-usage">Trademark Usage</a> page.
+# The footer notice from the CNCF website guidelines (cncf/foundation, policies-guidance/website-guidelines.md,
+# item 7), then the Linux Foundation trademark notice that CLOMonitor's trademark check looks for.
+copyright: >-
+  Copyright k8gb a Series of LF Projects, LLC<br>
+  For website terms of use, trademark policy and other project policies please see
+  <a href="https://lfprojects.org/policies/">lfprojects.org/policies/</a>.<br>
+  © 2025 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses
+  trademarks. For a list of trademarks of The Linux Foundation, please see our
+  <a href="https://www.linuxfoundation.org/legal/trademark-usage">Trademark Usage</a> page.
 
 # Allow docs to reference in-repo paths outside docs/ (samples under deploy/).
 # Missing in-docs relative links still warn and fail under --strict.
