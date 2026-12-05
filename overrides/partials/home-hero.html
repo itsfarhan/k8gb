@@ -30,6 +30,21 @@
     </div>
   </section>
 
+  <section class="adopters" aria-labelledby="adopters-h">
+    <div class="adopters-in">
+      <h2 id="adopters-h" class="adopters-h">Used by</h2>
+      <ul class="logos">
+        <li><img src="{{ 'assets/home/adopters/millennium-bcp.svg' | url }}" alt="Millennium bcp" width="160" height="48" style="--h: 36px" loading="lazy"></li>
+        <li><img src="{{ 'assets/home/adopters/eficode.svg' | url }}" alt="Eficode" width="87" height="66" style="--h: 40px" loading="lazy"></li>
+        <li class="name">Open Systems</li>
+        <li class="name">PagBank</li>
+        <li><img src="{{ 'assets/home/adopters/darede.svg' | url }}" alt="Darede" width="300" height="135" style="--h: 50px" loading="lazy"></li>
+        <li><img src="{{ 'assets/home/adopters/envio.svg' | url }}" alt="envio" width="390" height="94" style="--h: 19px" loading="lazy"></li>
+      </ul>
+      <p class="adopters-note">k8gb was originally created at Absa. Using it too? <a href="{{ 'ADOPTERS/' | url }}">Add your organization</a>. Logos are trademarks of their respective owners.</p>
+    </div>
+  </section>
+
   <section class="ask" id="ask" aria-labelledby="ask-h">
     <div class="ask-head">
       <h2 id="ask-h" class="lines"><span class="ln"><span>Ask any</span></span><span class="ln"><span><em>resolver.</em></span></span></h2>
@@ -55,6 +70,38 @@
       <canvas id="mesh-canvas" aria-hidden="true"></canvas>
       <div class="mesh-labels" id="mesh-labels" role="group" aria-label="Clusters in the mesh"></div>
       <svg class="mesh-flat" id="mesh-flat" viewBox="0 0 600 520" aria-hidden="true"></svg>
+    </div>
+  </section>
+
+  <section class="fits" id="fits" aria-labelledby="fits-h">
+    <div class="fits-head">
+      <h2 id="fits-h" class="lines"><span class="ln"><span>Works with the DNS</span></span><span class="ln"><span><em>you already run.</em></span></span></h2>
+      <p class="body">Each cluster's k8gb answers for the delegated zone from its own CoreDNS. Your DNS provider holds only the delegation, which k8gb keeps up to date through ExternalDNS.</p>
+    </div>
+    <div class="fits-lists">
+      <div class="fits-group fits-dns">
+        <h3>DNS providers</h3>
+        <ul>
+          <li><a href="{{ 'deploy_route53/' | url }}">AWS Route 53</a></li>
+          <li><a href="{{ 'deploy_azuredns/' | url }}">Azure DNS</a></li>
+          <li><a href="{{ 'provider_gcp/' | url }}">Google Cloud DNS</a></li>
+          <li><a href="{{ 'deploy_ns1/' | url }}">NS1</a></li>
+          <li><a href="{{ 'deploy_infoblox/' | url }}">Infoblox</a></li>
+          <li><a href="{{ 'deploy_cloudflare/' | url }}">Cloudflare</a></li>
+          <li><a href="{{ 'deploy_windowsdns/' | url }}">Windows DNS</a></li>
+          <li><a href="{{ 'provider_rfc2136/' | url }}">RFC 2136 and BIND 9</a></li>
+        </ul>
+      </div>
+      <div class="fits-group fits-k8s">
+        <h3>Kubernetes resources</h3>
+        <ul>
+          <li><a href="{{ 'resource_ref/' | url }}#gatewayapi-httproute">Gateway API routes</a></li>
+          <li><a href="{{ 'resource_ref/' | url }}#ingress">Ingress</a></li>
+          <li><a href="{{ 'resource_ref/' | url }}#istio-virtual-service">Istio VirtualService</a></li>
+          <li><a href="{{ 'resource_ref/' | url }}#loadbalancer-service">LoadBalancer Service</a></li>
+        </ul>
+        <p>A Gslb points at whatever already exposes your service.</p>
+      </div>
     </div>
   </section>
   <p class="sr-only" id="k8-announce" aria-live="polite"></p>
