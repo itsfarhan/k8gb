@@ -1,0 +1,64 @@
+{#- Homepage hero: the traffic view and the DNS answer. Included from main.html only on the homepage.
+    The README stays the page content below it. -#}
+<div class="k8-home">
+  <section class="hero" aria-labelledby="k8-hero-h">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="k8-navline" aria-hidden="true"></div>
+
+    <div class="copy">
+      <h1 id="k8-hero-h"><span class="ln"><span>Every query</span></span><span class="ln"><span>finds a <em>healthy</em></span></span><span class="ln"><span>cluster.</span></span></h1>
+      <p class="lede">k8gb answers DNS from inside each of your Kubernetes clusters, and only for pods that pass their readiness probes. <b>No management cluster. No single point of failure.</b></p>
+    </div>
+
+    <div class="stage" id="stage" aria-hidden="true"></div>
+    <div id="poles" role="group" aria-label="Clusters. Each button fails or restores one cluster."></div>
+
+    <div class="foot">
+      <div class="run">
+        <div class="cmd"><code><span>$ </span>make deploy-full-local-setup</code><button type="button" data-copy="make deploy-full-local-setup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy</span></button></div>
+        <p>Two local k3d clusters, no DNS provider needed. <a href="#quick-start">Read the Quick Start</a></p>
+      </div>
+      <div class="control">
+        <div class="seg" role="group" aria-label="Load balancing strategy">
+          <button type="button" data-mode="roundRobin">RoundRobin</button>
+          <button type="button" data-mode="weighted">Weighted</button>
+          <button type="button" data-mode="failover">Failover</button>
+          <button type="button" data-mode="geoip">GeoIP</button>
+        </div>
+        <p class="hint" id="hint"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ask" id="ask" aria-labelledby="ask-h">
+    <div class="ask-head">
+      <h2 id="ask-h" class="lines"><span class="ln"><span>Ask any</span></span><span class="ln"><span><em>resolver.</em></span></span></h2>
+      <p class="body">This is what a resolver gets back for shop.example.com right now. Only clusters with ready pods make it into the answer, in the order the strategy above decides.</p>
+      <button class="again" id="again" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>Ask again</button>
+    </div>
+    <div class="ask-body rise">
+      <div class="qname" id="qname" role="img" aria-label="shop.example.com"></div>
+      <div class="records" id="records" aria-live="polite"></div>
+      <div class="ask-meta"><span class="ttl" aria-hidden="true"><i id="ttlbar"></i></span><span class="ttl-label">TTL 30s, sped up</span></div>
+      <p class="ask-note" id="ask-note"></p>
+    </div>
+  </section>
+
+  <section class="mesh" id="mesh" aria-labelledby="mesh-h">
+    <div class="mesh-copy">
+      <h2 id="mesh-h" class="lines"><span class="ln"><span>Lose any cluster.</span></span><span class="ln"><span><em>Keep serving.</em></span></span></h2>
+      <p class="body">Every cluster runs k8gb next to its own DNS and keeps track of the others. There is no management cluster in the middle, so when one drops out, the rest carry on answering.</p>
+      <p class="mesh-status" id="mesh-status" aria-live="polite"></p>
+      <p class="mesh-hint">Drag a cluster away, or click one to fail it.</p>
+    </div>
+    <div class="mesh-stage" id="mesh-stage">
+      <canvas id="mesh-canvas" aria-hidden="true"></canvas>
+      <div class="mesh-labels" id="mesh-labels" role="group" aria-label="Clusters in the mesh"></div>
+      <svg class="mesh-flat" id="mesh-flat" viewBox="0 0 600 520" aria-hidden="true"></svg>
+    </div>
+  </section>
+  <p class="sr-only" id="k8-announce" aria-live="polite"></p>
+</div>
+<script src="{{ 'assets/home/vendor/motion.js' | url }}" defer></script>
+<script type="module" src="{{ 'assets/home/js/home.js' | url }}"></script>
