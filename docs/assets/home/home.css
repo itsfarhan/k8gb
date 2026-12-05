@@ -158,6 +158,33 @@ html { view-transition-name: none; }
   .mesh-flat polygon { fill: var(--red); stroke: var(--red-deep); stroke-width: 1; transition: fill .3s var(--out); }
   .mesh-flat g.down polygon { fill: #CFC7BC; stroke: var(--ghost); }
 
+  /* ---------- adopters: one quiet strip of logos under the hero ---------- */
+  .adopters { border-top: 1px solid var(--line); padding: 36px var(--gutter) 40px; }
+  .adopters-in { max-width: 1240px; margin-inline: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px 56px; align-items: center; }
+  .adopters-h { font: 600 12.5px/1.35 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); max-width: 13ch; }
+  .logos { list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 26px 40px; }
+  /* Logos are shown as their owners publish them: resized only, no filters (envio's brand
+     licence forbids effects, so the rule is the same for every logo). --h evens out the
+     optical size of art with different padding and proportions. */
+  .logos img { display: block; height: var(--h, 30px); width: auto; }
+  .logos .name { font: 600 19px/1 var(--sans); letter-spacing: -.01em; color: var(--ink-2); white-space: nowrap; }
+  .adopters-note { grid-column: 1 / -1; font: 400 13.5px/1.5 var(--sans); color: var(--ink-3); }
+  .adopters-note a { color: var(--ink); font-weight: 600; }
+
+  /* ---------- fits: the DNS providers and Kubernetes resources k8gb works with ---------- */
+  .fits { border-top: 1px solid var(--line); padding: 96px var(--gutter) 88px; }
+  .fits > * { max-width: 1240px; margin-inline: auto; }
+  .fits-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 64px; align-items: end; }
+  .fits-lists { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 40px 64px; margin-top: 64px; }
+  .fits-group h3 { font: 600 12.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .fits-group ul { list-style: none; display: grid; column-gap: 32px; margin-top: 16px; border-bottom: 1px solid var(--line); }
+  .fits-dns ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(4, auto); }
+  .fits-group li { border-top: 1px solid var(--line); }
+  .fits-group a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; font: 500 16.5px/1.3 var(--sans); color: var(--ink); text-decoration: none; }
+  .fits-group a::after { content: "\2192"; color: var(--ink-3); transition: transform .2s var(--out), color .2s var(--out); }
+  .fits-group a:hover::after { transform: translateX(4px); color: var(--red-deep); }
+  .fits-group p { margin-top: 14px; font: 400 14.5px/1.5 var(--sans); color: var(--ink-3); }
+
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .rise { animation: k8-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
@@ -204,6 +231,13 @@ html { view-transition-name: none; }
     .mesh { grid-template-columns: 1fr; padding: 64px var(--gutter); }
     .mesh-stage { order: -1; height: 440px; min-height: 0; }
     .mesh-status { font-size: 28px; }
+    .adopters-in { grid-template-columns: 1fr; }
+    .adopters-h { max-width: none; }
+    .logos { justify-content: flex-start; gap: 22px 32px; }
+    .fits { padding: 72px var(--gutter) 64px; }
+    .fits-head, .fits-lists { grid-template-columns: 1fr; }
+    .fits-lists { margin-top: 40px; }
+    .fits-dns ul { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
