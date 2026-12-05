@@ -1,7 +1,9 @@
-// k8gb docs homepage hero: the traffic view and the DNS answer, both views of one fleet.
-// Loaded only on the homepage, from overrides/partials/home-hero.html.
+// k8gb docs homepage: the hero globe, the pinned story (mesh and DNS answer) and the bands under
+// them, all views of one fleet. Loaded only on the homepage, from overrides/partials/home-hero.html.
+// Everything draws on plain 2D canvases, so it works with or without WebGL.
 import { createFleet, optionsFromUrl, DRAIN_MS } from './state.js';
 import { mountAnswer } from './answer.js';
+import { mountStory } from './story.js';
 
 const home = document.querySelector('.k8-home');
 const $ = sel => home.querySelector(sel);
@@ -9,10 +11,20 @@ const EASE = [.16, 1, .3, 1];
 const MODE_LABEL = { roundRobin: 'RoundRobin', weighted: 'Weighted', failover: 'Failover', geoip: 'GeoIP' };
 
 const opts = optionsFromUrl(location.search);
-const REDUCED = opts.isStatic || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PREFERS_REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const REDUCED = opts.isStatic || PREFERS_REDUCED;   // ?static draws settled frames, for screenshots
 const fleet = createFleet({ mode: opts.mode, down: opts.down, drainMs: REDUCED ? 0 : DRAIN_MS });
 const { state } = fleet;
 const Motion = window.Motion;
+
+// the story pins under the site header, so keep its height in a variable the CSS can use
+function trackHeader() {
+  const bars = [...document.querySelectorAll('.md-header, .md-tabs')].filter(el => getComputedStyle(el).position === 'sticky');
+  const bottom = Math.max(0, ...bars.map(el => el.getBoundingClientRect().bottom));
+  home.style.setProperty('--hdr', `${Math.round(bottom)}px`);
+}
+trackHeader();
+addEventListener('resize', trackHeader, { passive: true });
 
 // strategy control: labels and the answer change together
 const segButtons = [...home.querySelectorAll('.seg button')];
@@ -33,12 +45,11 @@ function renderStatus(_s, change = {}) {
     reset: 'All clusters restored. Strategy: RoundRobin.',
   }[change.type];
   if (say) $('#k8-announce').textContent = say;
-  $('#mesh-status').innerHTML = live === total ? `All <em>${total}</em> clusters answering.` : `<em>${live} of ${total}</em> still answering.`;
 }
 fleet.subscribe(renderStatus);
 renderStatus();
 
-// hero globe (2D canvas, so it draws without WebGL); its field lines draw themselves in
+// hero globe
 try {
   const { mountGlobe } = await import('./globe.js');
   mountGlobe({
@@ -49,12 +60,10 @@ try {
   console.warn('k8gb: hero globe unavailable', err);
 }
 
-// the DNS answer
-mountAnswer({ root: $('#ask'), fleet, reduced: REDUCED, isStatic: opts.isStatic, againEl: $('#again') });
+// the story: the answer card asks again as step 2 comes up; the mesh loads once the band is near
+const answerCard = mountAnswer({ root: $('#answer'), fleet, reduced: REDUCED, isStatic: opts.isStatic });
+mountStory({ root: $('#story'), fleet, pinned: !PREFERS_REDUCED, onStep: step => { if (step === 1) answerCard.ask(); } });
 
-// the mesh: a perspective drawing on a 2D canvas, so it is 3D with or without WebGL; loaded once
-// the band is near
-const meshSection = $('#mesh');
 let meshStarted = false;
 new IntersectionObserver(async ([e]) => {
   if (!e.isIntersecting || meshStarted) return;
@@ -65,7 +74,7 @@ new IntersectionObserver(async ([e]) => {
   } catch (err) {
     console.warn('k8gb: mesh unavailable', err);
   }
-}, { rootMargin: '100% 0px' }).observe(meshSection);
+}, { rootMargin: '100% 0px' }).observe($('#story'));
 
 // copy command
 const copyBtn = $('.cmd button');
@@ -76,12 +85,12 @@ copyBtn.addEventListener('click', async () => {
   setTimeout(() => { label.textContent = 'Copy'; }, 1600);
 });
 
-// one authored entrance for the hero; the answer heading rises when it scrolls in
+// one authored entrance for the hero; headings further down rise when they scroll in
 if (!REDUCED && Motion) {
   const { animate, stagger, inView } = Motion;
   const all = sel => home.querySelectorAll(sel);
   animate(all('h1 .ln > span'), { transform: ['translateY(105%)', 'translateY(0)'] }, { duration: .9, delay: stagger(.09, { startDelay: .15 }), ease: EASE });
-  animate(all('.lede, .foot'), { opacity: [0, 1], transform: ['translateY(14px)', 'translateY(0)'] }, { duration: .8, delay: stagger(.1, { startDelay: .45 }), ease: EASE });
+  animate(all('.lede, .run, .control'), { opacity: [0, 1], transform: ['translateY(14px)', 'translateY(0)'] }, { duration: .8, delay: stagger(.1, { startDelay: .45 }), ease: EASE });
   animate(all('.pole'), { opacity: [0, 1], transform: ['translate(-50%,-50%) scale(.9)', 'translate(-50%,-50%) scale(1)'] }, { duration: .7, delay: stagger(.08, { startDelay: .6 }), ease: EASE });
   const below = el => el.getBoundingClientRect().top > innerHeight;
   all('.lines').forEach(h => {
