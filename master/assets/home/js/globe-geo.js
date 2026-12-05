@@ -9,17 +9,38 @@ export function vec(lon, lat) {
   return [Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b)];
 }
 
-// Unit vectors for every land dot in globe-dots.js ({ LAT0, STEP, ROWS }).
-export function landDots({ LAT0, STEP, ROWS }) {
-  const out = [];
+// The land mask from globe-land.js ({ W, H, ROWS }) as one byte per cell, 1 for land.
+// Row 0 is the northernmost; column 0 starts at lon -180.
+export function decodeLand({ W, H, ROWS }) {
+  const cells = new Uint8Array(W * H);
   ROWS.forEach((runs, r) => {
-    const lat = LAT0 + r * STEP;
-    const n = Math.max(1, Math.round((360 * Math.cos(rad(lat))) / STEP));
-    for (let i = 0; i < runs.length; i += 2) {
-      for (let k = runs[i]; k < runs[i] + runs[i + 1]; k++) out.push(vec(-180 + (k * 360) / n, lat));
-    }
+    for (let i = 0; i < runs.length; i += 2) cells.fill(1, r * W + runs[i], r * W + runs[i] + runs[i + 1]);
   });
-  return out;
+  return { w: W, h: H, cells };
+}
+
+// The mask cell under [lon, lat] in degrees. Longitude wraps; latitude clamps at the poles.
+export const landCol = (land, lon) => Math.floor((((lon + 180) % 360 + 360) % 360) / 360 * land.w) % land.w;
+export const landRow = (land, lat) => Math.min(land.h - 1, Math.max(0, Math.floor(((90 - lat) / 180) * land.h)));
+export const landAt = (land, lon, lat) => land.cells[landRow(land, lat) * land.w + landCol(land, lon)] === 1;
+
+// The place under a point (x, y) of the unit disc, for a globe leaned by `tilt` and not yet
+// turned: [lon, lat] in degrees, or null off the disc. Turning the globe by `spin` radians
+// moves every place east by that much, so the place shown there is lon - spin.
+export function unproject(x, y, tilt) {
+  const r2 = x * x + y * y;
+  if (r2 > 1) return null;
+  const Z = Math.sqrt(1 - r2), ct = Math.cos(tilt), st = Math.sin(tilt);
+  const y1 = y * ct + Z * st, z1 = -y * st + Z * ct;
+  return [(Math.atan2(x, z1) * 180) / Math.PI, (Math.asin(Math.max(-1, Math.min(1, y1))) * 180) / Math.PI];
+}
+
+// How lit a surface with unit normal `n` is under a light from unit direction `light`, 0..1:
+// Lambert above an ambient floor, softened towards the rim so the disc reads as a sphere.
+export function shade(n, light, ambient = 0.3) {
+  const lambert = Math.max(0, dot(n, light));
+  const limb = 0.78 + 0.22 * Math.max(0, n[2]);
+  return Math.min(1, (ambient + (1 - ambient) * lambert) * limb);
 }
 
 // Turn the globe by `spin` radians about its axis, then lean it by `tilt` radians so a
@@ -73,7 +94,7 @@ export const OPENING_SPIN = spinToFace(-16);
 
 // Where each cluster sits on the globe, [lon, lat], keyed by region id as in strategy.js.
 export const REGION_AT = {
-  'eu-west-1': [-6.3, 53.3], 'us-east-1': [-77.5, 39], 'ap-south-1': [72.9, 19.1], 'us-west-2': [-119.7, 45.8],
+  'eu-west-1': [-6.3, 53.3], 'us-east-1': [-77.5, 39], 'ap-south-1': [73.6, 19.1], 'us-west-2': [-119.7, 45.8],
 };
 
 // Sample places a query comes from, [lon, lat]. The hero moves the query through them in turn,
@@ -114,12 +135,6 @@ export function spreadLabels(boxes, gap = 6) {
     placed.push(i);
   }
   return top.map((t, i) => t - boxes[i].y0);
-}
-
-// True when some land dot lies within `within` degrees of the point.
-export function isLand(dots, lon, lat, within = 2.6) {
-  const p = vec(lon, lat), min = Math.cos(rad(within));
-  return dots.some(d => dot(d, p) >= min);
 }
 
 // Split n field lines across clusters in proportion to their shares (largest remainder,

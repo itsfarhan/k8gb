@@ -1,34 +1,74 @@
-// Hero: a slowly turning globe. Field lines arc from a DNS query to the clusters that answer it,
-// as many lines to each cluster as its share of the answers. A plain 2D canvas, so it draws in
-// every browser, WebGL or not. The clusters are real buttons laid over it.
+// Hero: a slowly turning globe with lit continents. Field lines arc from a DNS query to the
+// clusters that answer it, as many lines to each cluster as its share of the answers. A plain
+// 2D canvas, so it draws in every browser, WebGL or not. The clusters are real buttons over it.
 import { CLUSTERS, PRIMARY, shares, answer, regionForTimeZone } from './strategy.js';
 import {
-  alloc, landDots, vec, slerp, rotate, spinToFace, project, arcPoints, REGION_AT, CALLERS, callerRegion, callerFor,
-  spreadLabels, TILT, OPENING_SPIN,
+  alloc, decodeLand, unproject, shade, vec, slerp, rotate, spinToFace, project, arcPoints, REGION_AT, CALLERS,
+  callerRegion, callerFor, spreadLabels, TILT, OPENING_SPIN,
 } from './globe-geo.js';
-import * as DOTS from './globe-dots.js';
+import * as LAND from './globe-land.js';
 
 const LINES = 12;
 const TURN_MS = 72000;          // one full turn of the globe
 const CALLER_MS = 7000;         // how long the query stays in one place
+const TEX_MAX = 560;            // the globe texture is drawn at most this many px across, then scaled
 const TAU = Math.PI * 2;
 const inOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const norm = v => { const m = Math.hypot(...v); return v.map(x => x / m); };
+
+// Light from the upper left, a little in front; the half-vector gives the sea its sheen.
+const LIGHT = norm([-0.5, 0.55, 0.68]);
+const HALF = norm([LIGHT[0], LIGHT[1], LIGHT[2] + 1]);
+// Colours as [r, g, b]: warm sand land over clay, a pale warm sea, lighter towards the poles.
+const LAND_LIT = [234, 190, 146], LAND_DIM = [176, 124, 92];
+const SEA_LIT = [247, 242, 233], SEA_DIM = [214, 203, 188];
+const ICE = [240, 235, 227];
 
 function hintFor(mode, clusters) {
   const primary = clusters.find(c => c.id === PRIMARY);
-  if (mode === 'weighted') return 'Traffic splits 40 / 30 / 20 / 10 by weight. <b>Fail one and the rest re-split.</b>';
-  if (mode === 'geoip') return 'Each query gets the closest healthy cluster. <b>Fail one to see its region re-routed.</b>';
+  if (mode === 'weighted') return 'Traffic splits 40 / 30 / 20 / 10 by weight.';
+  if (mode === 'geoip') return 'Each query goes to its closest healthy cluster.';
   if (mode === 'failover') {
-    return primary.up && !primary.draining
-      ? `${PRIMARY} is primary and takes everything. <b>Fail it to watch traffic move.</b>`
-      : `<b>${PRIMARY} is out</b>, so the next healthy cluster takes everything until it is back.`;
+    return primary.up && !primary.draining ? `${PRIMARY} takes everything while it is healthy.` : `${PRIMARY} is out. The next cluster takes over.`;
   }
-  return 'Every healthy cluster takes a turn. <b>Click a cluster to fail it.</b>';
+  return 'Every healthy cluster takes a turn.';
 }
 
 function visitorRegion() {
   try { return regionForTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch { return 'eu-west-1'; }
+}
+
+const mix = (a, b, t) => a + (b - a) * t;
+const smooth = (lo, hi, x) => { const t = Math.min(1, Math.max(0, (x - lo) / (hi - lo))); return t * t * (3 - 2 * t); };
+
+// Everything about each texture pixel that does not change as the globe turns: the two mask rows
+// it blends and how far between them it sits, its column before turning, and its land and sea
+// colours under the fixed light.
+function bakeTexture(size) {
+  const n = size * size, pix = [], c0 = [], row0 = [], row1 = [], fy = [], landRGB = [], seaRGB = [];
+  for (let k = 0; k < n; k++) {
+    const x = ((k % size) + 0.5) / size * 2 - 1, y = 1 - (Math.floor(k / size) + 0.5) / size * 2;
+    const at = unproject(x, y, TILT);
+    if (!at) continue;
+    const [lon0, lat] = at, z = Math.sqrt(Math.max(0, 1 - x * x - y * y)), nrm = [x, y, z];
+    const lit = shade(nrm, LIGHT, 0.34), ice = smooth(58, 76, Math.abs(lat));
+    const sheen = Math.pow(Math.max(0, nrm[0] * HALF[0] + nrm[1] * HALF[1] + nrm[2] * HALF[2]), 48);
+    const fr = ((90 - lat) / 180) * LAND.H - 0.5, r = Math.floor(fr), clampRow = v => Math.min(LAND.H - 1, Math.max(0, v));
+    pix.push(k);
+    c0.push(((lon0 + 180) / 360) * LAND.W - 0.5);   // measured from cell centres, for blending
+    row0.push(clampRow(r) * LAND.W); row1.push(clampRow(r + 1) * LAND.W); fy.push(fr - r);
+    for (let ch = 0; ch < 3; ch++) {
+      const land = mix(mix(LAND_DIM[ch], LAND_LIT[ch], lit), ICE[ch] * (0.78 + 0.22 * lit), ice);
+      const sea = mix(SEA_DIM[ch], SEA_LIT[ch], lit) + sheen * 20;
+      landRGB.push(land + sheen * 10); seaRGB.push(sea);
+    }
+  }
+  return {
+    size, pix: Int32Array.from(pix), c0: Float32Array.from(c0),
+    row0: Int32Array.from(row0), row1: Int32Array.from(row1), fy: Float32Array.from(fy),
+    landRGB: Uint8ClampedArray.from(landRGB), seaRGB: Uint8ClampedArray.from(seaRGB),
+  };
 }
 
 export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, drainMs }) {
@@ -36,10 +76,12 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
   const { state } = fleet;
   const css = getComputedStyle(hero);
   const token = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
-  const INK = token('--ink', '#17140F'), RED = token('--red', '#DC0032'), DISC = token('--paper-3', '#FBF9F5');
-  const FONT = token('--data', 'ui-monospace, monospace');
-  const dots = landDots(DOTS);
+  const INK = token('--ink', '#17140F'), RED = token('--red', '#DC0032'), AMBER = '#F09A2A';
+  const PAPER = token('--paper-3', '#FBF9F5'), FONT = token('--data', 'ui-monospace, monospace');
+  const land = decodeLand(LAND);
   const sites = CLUSTERS.map(c => vec(...REGION_AT[c.id]));
+  const tex = document.createElement('canvas'), texCtx = tex.getContext('2d');
+  let baked = null, img = null, texSpin = NaN;
 
   let W = 0, H = 0, dpr = 1, disc = { cx: 0, cy: 0, R: 1 }, narrow = false;
   let spin = OPENING_SPIN, spinTo = null, hover = false, focused = false, drag = null, visible = true;
@@ -98,9 +140,9 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
       b.classList.toggle('draining', c.draining);
       b.setAttribute('aria-label', `${c.id}, ${c.draining ? 'draining' : c.up ? 'healthy' : 'failed'}. ${c.up && !c.draining ? 'Fail' : 'Restore'} it.`);
       b.querySelector('.share').textContent = s ? `${s[i]}%` : 'geo';
-      b.querySelector('.pods').textContent = c.draining ? 'TTL draining' : c.up ? '3/3 pods ready' : '0/3 ready, out of DNS';
+      b.querySelector('.pods').textContent = c.draining ? 'TTL draining' : c.up ? '3/3 pods ready' : 'out of DNS';
     });
-    document.getElementById('hint').innerHTML = hintFor(state.mode, state.clusters);
+    document.getElementById('hint').textContent = hintFor(state.mode, state.clusters);
     measureTags();
     syncLines();
     kick();
@@ -141,10 +183,33 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
     return busy;
   }
 
-  function strokeArc(P, n, end) {
+  // the turned globe into the texture: each pixel blends the four mask cells round the place it
+  // has turned to, then sharpens the blend so coasts are crisp but not stair-stepped
+  function renderTexture() {
+    if (!baked || spin === texSpin) return;
+    texSpin = spin;
+    const { pix, c0, row0, row1, fy, landRGB, seaRGB } = baked, data = img.data, w = land.w, cells = land.cells;
+    const turn = ((spin * 180) / Math.PI / 360) * w;
+    for (let j = 0; j < pix.length; j++) {
+      const c = c0[j] - turn, ci = Math.floor(c), fx = c - ci;
+      let a = ci % w;
+      if (a < 0) a += w;
+      const b = a + 1 === w ? 0 : a + 1, r0 = row0[j], r1 = row1[j], y = fy[j];
+      const v = (cells[r0 + a] * (1 - fx) + cells[r0 + b] * fx) * (1 - y) + (cells[r1 + a] * (1 - fx) + cells[r1 + b] * fx) * y;
+      const u = Math.min(1, Math.max(0, (v - 0.3) * 2.5)), t = u * u * (3 - 2 * u);
+      const p = pix[j] * 4, s = j * 3;
+      data[p] = seaRGB[s] + (landRGB[s] - seaRGB[s]) * t;
+      data[p + 1] = seaRGB[s + 1] + (landRGB[s + 1] - seaRGB[s + 1]) * t;
+      data[p + 2] = seaRGB[s + 2] + (landRGB[s + 2] - seaRGB[s + 2]) * t;
+      data[p + 3] = 255;
+    }
+    texCtx.putImageData(img, 0, 0);
+  }
+
+  function strokeArc(P, from, to, end) {
     ctx.beginPath();
     let pen = false;
-    for (let i = 0; i < n; i++) {
+    for (let i = from; i < to; i++) {
       const q = P[i];
       if (q[2] <= 0 && q[0] * q[0] + q[1] * q[1] <= 1) { pen = false; continue; }
       const [x, y] = project(q, disc);
@@ -156,40 +221,49 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
   }
 
   function drawQuery(x, y, a) {
-    ctx.globalAlpha = a * 0.35; ctx.strokeStyle = INK; ctx.lineWidth = 1;
+    ctx.globalAlpha = a * 0.4; ctx.strokeStyle = INK; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(x, y, 8.5, 0, TAU); ctx.stroke();
     ctx.globalAlpha = a; ctx.fillStyle = INK;
     ctx.beginPath(); ctx.arc(x, y, 3.5, 0, TAU); ctx.fill();
     ctx.font = `500 12px ${FONT}`;
     const w = ctx.measureText('query').width;
-    ctx.globalAlpha = a * 0.9; ctx.fillStyle = DISC; ctx.fillRect(x + 12, y - 8, w + 8, 16);
-    ctx.globalAlpha = a * 0.8; ctx.fillStyle = INK; ctx.fillText('query', x + 16, y + 4);
+    ctx.globalAlpha = a * 0.92; ctx.fillStyle = PAPER;
+    ctx.beginPath(); ctx.roundRect(x + 12, y - 9, w + 10, 18, 5); ctx.fill();
+    ctx.globalAlpha = a * 0.85; ctx.fillStyle = INK; ctx.fillText('query', x + 17, y + 4);
+  }
+
+  function drawGlobe() {
+    const { cx, cy, R } = disc;
+    // a soft shadow on the paper and a faint red-to-amber glow round the rim
+    ctx.save();
+    ctx.translate(cx, cy + R * 1.02); ctx.scale(1, 0.12);
+    let g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.9);
+    g.addColorStop(0, 'rgba(70, 40, 20, .22)'); g.addColorStop(1, 'rgba(70, 40, 20, 0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, TAU); ctx.fill();
+    ctx.restore();
+    g = ctx.createRadialGradient(cx, cy, R * 0.97, cx, cy, R * 1.16);
+    g.addColorStop(0, 'rgba(220, 0, 50, .16)'); g.addColorStop(0.35, 'rgba(240, 154, 42, .08)'); g.addColorStop(1, 'rgba(240, 154, 42, 0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.16, 0, TAU); ctx.fill();
+
+    renderTexture();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(tex, cx - R, cy - R, R * 2, R * 2);
+    ctx.restore();
+    ctx.globalAlpha = 0.14; ctx.strokeStyle = INK; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    const { cx, cy, R } = disc;
-    ctx.globalAlpha = 1; ctx.fillStyle = DISC;
-    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
-    ctx.globalAlpha = 0.12; ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke();
-
-    // land, darker towards the middle of the front face
-    const r = Math.max(1, R / 200), shade = [[], [], []];
-    for (const p of dots) {
-      const q = rotate(p, spin, TILT);
-      if (q[2] > 0) shade[q[2] < 0.35 ? 0 : q[2] < 0.7 ? 1 : 2].push(q);
-    }
-    ctx.fillStyle = INK;
-    shade.forEach((qs, i) => {
-      ctx.globalAlpha = [0.12, 0.22, 0.32][i];
-      ctx.beginPath();
-      for (const q of qs) { const [x, y] = project(q, disc); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); }
-      ctx.fill();
-    });
+    drawGlobe();
 
     // field lines from the query, fanned per cluster
     const groups = CLUSTERS.map((_, i) => lines.filter(l => l.to === i));
+    ctx.lineCap = 'round';
     for (const l of lines) {
       let b, frac = 1, fan = 0;
       if (l.to >= 0) {
@@ -200,19 +274,20 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
       } else if (l.from >= 0 && l.t < 1) { b = sites[l.from]; frac = 1 - inOut(l.t); } else continue;
       if (frac < 0.02) continue;
       const P = arcPoints(cNow, b, fan, frac).map(p => rotate(p, spin, TILT));
-      ctx.globalAlpha = 0.3; ctx.strokeStyle = INK; ctx.lineWidth = 1;
-      strokeArc(P, P.length);
+      ctx.globalAlpha = 0.5; ctx.strokeStyle = RED; ctx.lineWidth = 1.1;
+      strokeArc(P, 0, P.length);
       if (pulseTok && pulseTok.k === l.k) {
-        ctx.lineWidth = 1.6; ctx.strokeStyle = RED;
         if (pulseTok.t < 1) {
+          // an amber tail behind a red head, travelling the line
           const i = Math.max(1, Math.round(inOut(pulseTok.t) * (P.length - 1)));
-          ctx.globalAlpha = 0.85; strokeArc(P, i + 1);
+          ctx.lineWidth = 2.4; ctx.strokeStyle = AMBER;
+          for (let s = 0; s < 3; s++) { ctx.globalAlpha = 0.3 + s * 0.3; strokeArc(P, Math.max(0, i - 12 + s * 4), i + 1); }
           const q = P[i];
           if (q[2] > 0 || q[0] * q[0] + q[1] * q[1] > 1) {
             const [x, y] = project(q, disc);
-            ctx.globalAlpha = 1; ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, TAU); ctx.fill();
+            ctx.globalAlpha = 1; ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(x, y, 3.4, 0, TAU); ctx.fill();
           }
-        } else { ctx.globalAlpha = 0.85 * (1 - (pulseTok.t - 1) / 0.35); strokeArc(P, P.length); }
+        } else { ctx.lineWidth = 1.8; ctx.strokeStyle = RED; ctx.globalAlpha = 0.9 * (1 - (pulseTok.t - 1) / 0.35); strokeArc(P, 0, P.length); }
       }
     }
 
@@ -245,12 +320,21 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
     });
   }
 
+  // the canvas covers the whole hero so arcs and labels can run past the globe's column;
+  // the globe itself fills the stage square in that column
   function layout() {
     const r = hero.getBoundingClientRect(), s = stageEl.getBoundingClientRect();
     W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    disc = { cx: s.left - r.left + s.width / 2, cy: s.top - r.top + s.height / 2, R: Math.max(60, (Math.min(s.width, s.height) / 2) * 0.8) };
+    disc = { cx: s.left - r.left + s.width / 2, cy: s.top - r.top + s.height / 2, R: Math.max(60, (Math.min(s.width, s.height) / 2) * 0.94) };
     narrow = matchMedia('(max-width: 760px)').matches;
+    const size = Math.min(TEX_MAX, Math.round(disc.R * 2 * dpr));
+    if (!baked || baked.size !== size) {
+      baked = bakeTexture(size);
+      tex.width = tex.height = size;
+      img = texCtx.createImageData(size, size);
+      texSpin = NaN;
+    }
     measureTags();
     draw();
   }
@@ -258,12 +342,13 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
   // drag to turn; hovering the globe holds it still
   const overGlobe = e => {
     const r = hero.getBoundingClientRect();
-    return Math.hypot(e.clientX - r.left - disc.cx, e.clientY - r.top - disc.cy) < disc.R * 1.1;
+    return Math.hypot(e.clientX - r.left - disc.cx, e.clientY - r.top - disc.cy) < disc.R * 1.05;
   };
   canvas.addEventListener('pointerdown', e => {
     if (!overGlobe(e)) return;
     drag = { x: e.clientX, spin }; spinTo = null;
     canvas.setPointerCapture(e.pointerId);
+    canvas.style.cursor = 'grabbing';
     kick();
   });
   canvas.addEventListener('pointermove', e => {
@@ -271,7 +356,7 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
     hover = overGlobe(e);
     canvas.style.cursor = hover ? 'grab' : '';
   });
-  const release = () => { drag = null; kick(); };
+  const release = () => { drag = null; canvas.style.cursor = hover ? 'grab' : ''; kick(); };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
   canvas.addEventListener('pointerleave', () => { hover = false; });
