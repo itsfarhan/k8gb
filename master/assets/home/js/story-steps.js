@@ -1,9 +1,9 @@
-// The pinned story under the hero: four steps (their lines are in home-hero.html) and what each
+// The pinned story under the hero: three steps (their lines are in home-hero.html) and what each
 // step does to the shared fleet. Pure, so the rules for failing and restoring are testable in Node.
 
-export const STEP_COUNT = 4;
+export const STEP_COUNT = 3;
 
-export const FAIL_AT = 2;               // "Lose one."
+export const FAIL_AT = 2;               // "Lose one.", the last step; scrolling back up gives it back
 export const STORY_FAILS = 'us-east-1';
 
 // Entering step `step`. `held` says the story failed STORY_FAILS and still owns that failure;

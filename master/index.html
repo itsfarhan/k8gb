@@ -393,16 +393,18 @@
   </section>
 
   <section class="adopters" aria-labelledby="adopters-h">
-    <div class="adopters-in">
-      <h2 id="adopters-h" class="adopters-h">Used by</h2>
-      <ul class="logos">
-        <li><img src="assets/home/adopters/millennium-bcp.svg" alt="Millennium bcp" width="160" height="48" style="--h: 36px" loading="lazy"></li>
-        <li><img src="assets/home/adopters/eficode.svg" alt="Eficode" width="87" height="66" style="--h: 40px" loading="lazy"></li>
-        <li class="name">Open Systems</li>
-        <li class="name">PagBank</li>
-        <li><img src="assets/home/adopters/darede.svg" alt="Darede" width="300" height="135" style="--h: 50px" loading="lazy"></li>
-        <li><img src="assets/home/adopters/envio.svg" alt="envio" width="390" height="94" style="--h: 19px" loading="lazy"></li>
-      </ul>
+    <h2 id="adopters-h" class="adopters-h">Used by</h2>
+    <div class="marquee">
+      <div class="track">
+        <ul class="logos">
+          <li><img src="assets/home/adopters/millennium-bcp.svg" alt="Millennium bcp" width="160" height="48" style="--h: 36px" loading="lazy"></li>
+          <li><img src="assets/home/adopters/eficode.svg" alt="Eficode" width="87" height="66" style="--h: 40px" loading="lazy"></li>
+          <li class="name">Open Systems</li>
+          <li class="name">PagBank</li>
+          <li><img src="assets/home/adopters/darede.svg" alt="Darede" width="300" height="135" style="--h: 50px" loading="lazy"></li>
+          <li><img src="assets/home/adopters/envio.svg" alt="envio" width="390" height="94" style="--h: 19px" loading="lazy"></li>
+        </ul>
+      </div>
     </div>
   </section><section class="story" id="story" aria-labelledby="story-h" data-step="0">
     <h2 id="story-h" class="sr-only">How k8gb keeps answering</h2>
@@ -413,9 +415,8 @@
             <li class="on">Every cluster runs k8gb <em>next to its own DNS.</em></li>
             <li>Ask any of them. <em>Only ready clusters answer.</em></li>
             <li>Lose one. <em>The rest keep answering.</em></li>
-            <li>No management cluster. <em>No single point of failure.</em></li>
           </ol>
-          <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
           <p class="story-hint">Drag to turn. Click a cluster to fail it.</p>
         </div>
         <div class="story-stage">
@@ -427,10 +428,15 @@
             <div class="qname" role="img"></div>
             <ul class="chips" aria-label="A records"></ul>
           </div>
+          <div class="answer-full" id="answer-full">
+            <div class="qname" role="img"></div>
+            <div class="ttl-row"><span>TTL</span><span class="ttl-bar" aria-hidden="true"><i></i></span><span class="ttl-s">30s</span></div>
+            <ol class="recs" aria-label="A records"></ol>
+          </div>
         </div>
       </div>
     </div>
-    <div class="markers" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="markers" aria-hidden="true"><i></i><i></i><i></i></div>
   </section>
 
   <section class="fits" id="fits" aria-labelledby="fits-h">

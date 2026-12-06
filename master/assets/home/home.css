@@ -8,6 +8,7 @@
 @property --mono { syntax: '<number>'; inherits: true; initial-value: 0; }
 @keyframes k8-ttl { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 176; } }
 @keyframes k8-hit { 40% { transform: scale(1.7); } }
+@keyframes k8-marquee { to { transform: translateX(-50%); } }
 html { view-transition-name: none; }
 ::view-transition-group(*) { animation-duration: .24s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
 
@@ -115,21 +116,28 @@ html { view-transition-name: none; }
   .pole.behind > * { opacity: 0; }
   .pole.hit .core { animation: k8-hit .6s var(--out); }
 
-  /* ---------- adopters: one quiet strip of logos under the hero ---------- */
-  .adopters { border-top: 1px solid var(--line); padding: 40px var(--gutter); }
-  .adopters-in { max-width: 1240px; margin-inline: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px 64px; align-items: center; }
-  .adopters-h { font: 500 15px/1.3 var(--sans); color: var(--ink-3); white-space: nowrap; }
-  .logos { list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 26px 40px; }
+  /* ---------- adopters: the logos drift past, edge to edge of the window ---------- */
+  /* Still, it is one centred row that wraps. home.js adds .moving (never under reduced motion):
+     the set repeats until half the track covers the window, so moving it by half loops cleanly.
+     No fade at the edges: the logos are never altered, they just leave the window. */
+  .adopters { border-top: 1px solid var(--line); padding: 36px 0 44px; }
+  .adopters-h { margin-bottom: 26px; padding-inline: var(--gutter); text-align: center; font: 500 15px/1.3 var(--sans); color: var(--ink-3); }
+  .marquee { overflow: hidden; }
+  .logos { list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px 56px; max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); }
+  .adopters.moving .track { display: flex; width: max-content; animation: k8-marquee var(--dur, 40s) linear infinite; }
+  .adopters.moving .marquee:hover .track { animation-play-state: paused; }
+  .adopters.moving .logos { flex: none; flex-wrap: nowrap; gap: 0 88px; max-width: none; margin: 0; padding: 0 88px 0 0; }
   /* Logos are shown as their owners publish them: resized only, no filters (envio's brand
      licence forbids effects, so the rule is the same for every logo). --h evens out the
      optical size of art with different padding and proportions. */
   .logos img { display: block; height: var(--h, 30px); width: auto; }
   .logos .name { font: 600 19px/1 var(--sans); letter-spacing: -.01em; color: var(--ink-2); white-space: nowrap; }
 
-  /* ---------- story: one pinned band, four steps (story.js) ---------- */
-  /* Each step gets 60vh of scrolling. The markers sit where a step should begin: when one
-     crosses the middle of the screen, that step shows. */
-  .story { position: relative; height: calc(100svh - var(--hdr) + 240vh); border-top: 1px solid var(--line); }
+  /* ---------- story: one pinned band, three steps (story.js) ---------- */
+  /* The markers sit where a step should begin: when one crosses the middle of the screen, that
+     step shows. The full DNS answer (step 2) gets 90vh of scrolling, so the TTL can run out
+     once or twice while it is on screen; the other steps get 60vh. */
+  .story { position: relative; height: calc(100svh - var(--hdr) + 210vh); border-top: 1px solid var(--line); }
   .story-pin { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); overflow: hidden; }
   .story-in { height: 100%; max-width: 1328px; margin-inline: auto; padding: 40px var(--gutter);
     display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
@@ -140,19 +148,21 @@ html { view-transition-name: none; }
   .dots { display: flex; gap: 8px; margin-top: 40px; }
   .dots i { width: 32px; height: 3px; border-radius: 2px; background: var(--paper-2); transition: background .35s var(--out); }
   .story[data-step="0"] .dots i:nth-child(-n+1), .story[data-step="1"] .dots i:nth-child(-n+2),
-  .story[data-step="2"] .dots i:nth-child(-n+3), .story[data-step="3"] .dots i { background: var(--red); }
+  .story[data-step="2"] .dots i { background: var(--red); }
   .story-hint { margin-top: 20px; font: 400 15px/1.4 var(--sans); color: var(--ink-3); opacity: 0; transition: opacity .4s var(--out); }
-  .story[data-step="3"] .story-hint { opacity: 1; }
+  .story[data-step="2"] .story-hint { opacity: 1; }
   .markers { position: absolute; inset: 0; pointer-events: none; }
   .markers i { position: absolute; left: 0; width: 1px; height: 60vh; }
   .markers i:nth-child(1) { top: calc(50vh - var(--hdr)); }
   .markers i:nth-child(2) { top: calc(110vh - var(--hdr)); }
-  .markers i:nth-child(3) { top: calc(170vh - var(--hdr)); }
-  .markers i:nth-child(4) { top: calc(230vh - var(--hdr)); }
+  .markers i:nth-child(3) { top: calc(200vh - var(--hdr)); }
 
-  .story-stage { height: 100%; max-height: 760px; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .story-stage { position: relative; height: 100%; max-height: 760px; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
   .mesh-stage { position: relative; flex: 1 1 auto; min-height: 0;
-    background: radial-gradient(60% 56% at 50% 48%, var(--paper-3) 0%, rgba(251, 249, 245, 0) 72%); }
+    background: radial-gradient(60% 56% at 50% 48%, var(--paper-3) 0%, rgba(251, 249, 245, 0) 72%);
+    transition: opacity .5s var(--out), transform .7s var(--out), visibility 0s; }
+  /* step 2 hands the stage to the full answer */
+  .story[data-step="1"] .mesh-stage { opacity: 0; transform: scale(.96); visibility: hidden; transition: opacity .4s var(--out), transform .6s var(--out), visibility 0s .4s; }
   #mesh-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
   .mesh-labels { position: absolute; inset: 0; pointer-events: none; }
   .mlab { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 44px; padding: 6px 10px; border-radius: 10px; white-space: nowrap; pointer-events: auto; background: rgba(251, 249, 245, .92); box-shadow: inset 0 0 0 1px var(--line), 0 8px 20px -14px rgba(60, 40, 20, .45); transition: background .2s var(--out), box-shadow .2s var(--out); }
@@ -164,7 +174,7 @@ html { view-transition-name: none; }
   /* the answer card: what a resolver gets back for the name right now */
   .answer { flex: none; align-self: center; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 16px 16px 18px; border-radius: 16px; background: var(--paper-3); box-shadow: 0 0 0 1px var(--line), 0 22px 44px -30px rgba(60, 40, 20, .55);
     opacity: 0; transform: translateY(14px); transition: opacity .45s var(--out), transform .6s var(--out); }
-  .story:not([data-step="0"]) .answer { opacity: 1; transform: none; }
+  .story[data-step="2"] .answer { opacity: 1; transform: none; }
   .qname { font-family: var(--data); font-size: 19px; line-height: 1; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; user-select: none; }
   .qname span { display: inline-block; font-variation-settings: "MONO" var(--mono), "CASL" 0; font-weight: var(--w, 700); }
   .chips { list-style: none; display: grid; grid-template-columns: repeat(2, max-content); gap: 8px; min-height: 34px; view-transition-name: chips; }
@@ -179,15 +189,41 @@ html { view-transition-name: none; }
   .chip[hidden] { display: none; }
   .chips.nx::before { content: "No healthy cluster: NXDOMAIN."; grid-column: 1 / -1; align-self: center; font: 400 15px/1.3 var(--sans); color: var(--ink-3); }
 
-  /* reduced motion: no pin, the four lines as a list beside a still mesh */
+  /* the full answer, step 2: the name, its TTL running down, and every A record in order.
+     Hidden views also leave the accessibility tree (visibility), after they fade. */
+  .answer-full { position: absolute; inset: 0; margin: auto; width: min(100%, 540px); height: fit-content; padding: 34px 36px 36px; border-radius: 22px; background: var(--paper-3);
+    box-shadow: 0 0 0 1px var(--line), 0 34px 70px -40px rgba(60, 40, 20, .6);
+    opacity: 0; transform: translateY(18px) scale(.98); visibility: hidden; transition: opacity .4s var(--out), transform .6s var(--out), visibility 0s .4s; }
+  .story[data-step="1"] .answer-full { opacity: 1; transform: none; visibility: visible; transition: opacity .5s var(--out) .1s, transform .7s var(--out) .1s, visibility 0s; }
+  .answer-full .qname { font-size: clamp(30px, 3vw, 42px); }
+  .ttl-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 4ch; align-items: center; gap: 14px; margin: 22px 0 24px; font: 500 13px/1 var(--data); font-variation-settings: "MONO" 1; color: var(--ink-3); }
+  .ttl-bar { height: 4px; border-radius: 2px; background: var(--paper-2); overflow: hidden; }
+  .ttl-bar i { display: block; height: 100%; background: var(--red); transform-origin: left; transform: scaleX(calc(1 - var(--p, 0))); }
+  .ttl-s { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .recs { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .rec { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 15px 18px; border-radius: 12px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); transition: background .3s var(--out), box-shadow .3s var(--out); }
+  .rec .ip { font: 500 clamp(20px, 1.9vw, 25px)/1 var(--data); font-variation-settings: "MONO" 1; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .rec .from { font: 400 15px/1 var(--sans); color: var(--ink-3); }
+  .rec.lead { background: var(--red-deep); box-shadow: none; }
+  .rec.lead .ip { color: #fff; }
+  .rec.lead .from { color: rgba(255, 255, 255, .84); }
+  .rec.struck { background: none; }
+  .rec.struck .ip { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--red); }
+  .rec[hidden] { display: none; }
+  .recs.nx::before { content: "No healthy cluster: NXDOMAIN."; font: 400 16px/1.3 var(--sans); color: var(--ink-3); }
+
+  /* reduced motion: no pin, the three lines as a list beside a still mesh and the full answer */
   .story.flat { height: auto; }
   .story.flat .story-pin { position: static; height: auto; overflow: visible; }
   .story.flat .story-in { height: auto; padding: var(--band) var(--gutter); }
   .story.flat .steps { display: flex; flex-direction: column; gap: 22px; }
   .story.flat .steps li { font-size: clamp(30px, 3vw, 44px); opacity: 1; transform: none; filter: none; }
   .story.flat .dots, .story.flat .markers { display: none; }
-  .story.flat .story-hint, .story.flat .answer { opacity: 1; transform: none; }
-  .story.flat .story-stage { height: 560px; }
+  .story.flat .story-hint { opacity: 1; }
+  .story.flat .answer { display: none; }
+  .story.flat .story-stage { height: auto; max-height: none; }
+  .story.flat .mesh-stage { flex: none; height: 460px; }
+  .story.flat .answer-full { position: static; width: 100%; opacity: 1; transform: none; visibility: visible; }
 
   /* ---------- fits: the DNS providers and Kubernetes resources k8gb works with ---------- */
   .fits { border-top: 1px solid var(--line); padding: var(--band) var(--gutter); }
@@ -212,6 +248,8 @@ html { view-transition-name: none; }
     /* the pinned story: the mesh and its answer on top, the line under them */
     .story-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 16px; padding: 16px var(--gutter) 28px; align-items: stretch; }
     .story-stage { order: -1; max-height: none; gap: 12px; }
+    /* the full answer sits at the foot of the stage, next to its line, like the small card */
+    .answer-full { inset: auto 0 0; margin-inline: auto; }
     .steps li { font-size: clamp(30px, 5.6vw, 46px); }
     .dots { margin-top: 18px; }
     .story-hint { margin-top: 12px; }
@@ -239,8 +277,8 @@ html { view-transition-name: none; }
     .pole.flip .tag { right: 30px; }
     .tag .share { font-size: 20px; }
     h2 { font-size: clamp(40px, 11vw, 54px); }
-    .adopters-in { grid-template-columns: 1fr; }
-    .logos { justify-content: flex-start; gap: 22px 32px; }
+    .logos { gap: 22px 36px; }
+    .adopters.moving .logos { gap: 0 56px; padding-right: 56px; }
     .story-in { gap: 12px; padding: 12px var(--gutter) 24px; }
     .story-stage { gap: 10px; }
     .steps li { font-size: clamp(28px, 8.2vw, 38px); }
@@ -250,7 +288,13 @@ html { view-transition-name: none; }
     .qname { font-size: 17px; }
     .chips { display: flex; flex-wrap: wrap; }
     .chip { padding: 8px 10px; }
-    .story.flat .story-stage { height: 440px; }
+    .answer-full { padding: 22px 18px 20px; border-radius: 18px; }
+    .answer-full .qname { font-size: clamp(24px, 7.4vw, 30px); }
+    .ttl-row { margin: 16px 0 18px; gap: 10px; }
+    .rec { padding: 12px 14px; }
+    .rec .ip { font-size: 19px; }
+    .rec .from { font-size: 14px; }
+    .story.flat .mesh-stage { height: 360px; }
     .fits h2 { margin-bottom: 36px; }
     .fits-row { grid-template-columns: minmax(0, 1fr); padding: 22px 0; }
     .fits-row h3 { padding-top: 0; }
