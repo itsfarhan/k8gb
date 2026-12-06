@@ -32,9 +32,17 @@ export function mountStory({ root, fleet, pinned, onStep }) {
   if (!pinned) { root.classList.add('flat'); lines.forEach(li => li.classList.add('on')); return { show }; }
 
   const update = () => show(stepAt(markers.map(m => m.getBoundingClientRect().top), innerHeight));
-  // a marker crossing the middle line is the only moment the step can change
-  const io = new IntersectionObserver(update, { rootMargin: '-50% 0px -50% 0px' });
-  markers.forEach(m => io.observe(m));
+  // Checked once per frame while the page scrolls, not only when a marker crosses the middle line:
+  // a jump (Page Down, a scrollbar drag, a reload part-way down) can carry a marker past that line
+  // between two frames, and the step would stay behind.
+  let queued = false;
+  const onScroll = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; update(); });
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
   update();
   return { show, failAt: FAIL_AT };
 }

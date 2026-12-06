@@ -77,19 +77,19 @@ new IntersectionObserver(async ([e]) => {
 }, { rootMargin: '100% 0px' }).observe($('#story'));
 
 // adopters: the logos drift past. The set repeats until one half of the track is as wide as the
-// window; an identical second half makes moving it by half a seamless loop. The copies are hidden
+// column; an identical second half makes moving it by half a seamless loop. The copies are hidden
 // from screen readers, which read the first set once.
 function mountMarquee() {
-  const band = $('.adopters'), track = band.querySelector('.track'), first = track.querySelector('.logos');
+  const band = $('.adopters'), strip = band.querySelector('.marquee'), track = band.querySelector('.track'), first = track.querySelector('.logos');
   let builtFor = 0;
   const build = () => {
-    if (innerWidth === builtFor) return;
-    builtFor = innerWidth;
+    if (strip.clientWidth === builtFor) return;
+    builtFor = strip.clientWidth;
     track.querySelectorAll('.logos[aria-hidden]').forEach(ul => ul.remove());
     band.classList.add('moving');
     const setW = first.getBoundingClientRect().width;
     if (!setW) return;
-    const perHalf = Math.ceil(innerWidth / setW);
+    const perHalf = Math.ceil(strip.clientWidth / setW);
     for (let i = 1; i < perHalf * 2; i++) {
       const copy = first.cloneNode(true);
       copy.setAttribute('aria-hidden', 'true');
