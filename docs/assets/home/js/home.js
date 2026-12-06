@@ -76,6 +76,34 @@ new IntersectionObserver(async ([e]) => {
   }
 }, { rootMargin: '100% 0px' }).observe($('#story'));
 
+// adopters: the logos drift past. The set repeats until one half of the track is as wide as the
+// window; an identical second half makes moving it by half a seamless loop. The copies are hidden
+// from screen readers, which read the first set once.
+function mountMarquee() {
+  const band = $('.adopters'), track = band.querySelector('.track'), first = track.querySelector('.logos');
+  let builtFor = 0;
+  const build = () => {
+    if (innerWidth === builtFor) return;
+    builtFor = innerWidth;
+    track.querySelectorAll('.logos[aria-hidden]').forEach(ul => ul.remove());
+    band.classList.add('moving');
+    const setW = first.getBoundingClientRect().width;
+    if (!setW) return;
+    const perHalf = Math.ceil(innerWidth / setW);
+    for (let i = 1; i < perHalf * 2; i++) {
+      const copy = first.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      copy.querySelectorAll('img').forEach(img => { img.alt = ''; });
+      track.append(copy);
+    }
+    track.style.setProperty('--dur', `${((perHalf * setW) / 40).toFixed(1)}s`);   // about 40 px a second
+  };
+  (document.fonts?.ready ?? Promise.resolve()).then(build);
+  let wait;
+  addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(build, 200); }, { passive: true });
+}
+if (!REDUCED) mountMarquee();
+
 // copy command
 const copyBtn = $('.cmd button');
 copyBtn.addEventListener('click', async () => {

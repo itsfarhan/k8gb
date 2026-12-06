@@ -8,6 +8,7 @@
 @property --mono { syntax: '<number>'; inherits: true; initial-value: 0; }
 @keyframes k8-ttl { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 176; } }
 @keyframes k8-hit { 40% { transform: scale(1.7); } }
+@keyframes k8-marquee { to { transform: translateX(-50%); } }
 html { view-transition-name: none; }
 ::view-transition-group(*) { animation-duration: .24s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
 
@@ -115,11 +116,17 @@ html { view-transition-name: none; }
   .pole.behind > * { opacity: 0; }
   .pole.hit .core { animation: k8-hit .6s var(--out); }
 
-  /* ---------- adopters: one quiet strip of logos under the hero ---------- */
-  .adopters { border-top: 1px solid var(--line); padding: 40px var(--gutter); }
-  .adopters-in { max-width: 1240px; margin-inline: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px 64px; align-items: center; }
-  .adopters-h { font: 500 15px/1.3 var(--sans); color: var(--ink-3); white-space: nowrap; }
-  .logos { list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 26px 40px; }
+  /* ---------- adopters: the logos drift past, edge to edge of the window ---------- */
+  /* Still, it is one centred row that wraps. home.js adds .moving (never under reduced motion):
+     the set repeats until half the track covers the window, so moving it by half loops cleanly.
+     No fade at the edges: the logos are never altered, they just leave the window. */
+  .adopters { border-top: 1px solid var(--line); padding: 36px 0 44px; }
+  .adopters-h { margin-bottom: 26px; padding-inline: var(--gutter); text-align: center; font: 500 15px/1.3 var(--sans); color: var(--ink-3); }
+  .marquee { overflow: hidden; }
+  .logos { list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px 56px; max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); }
+  .adopters.moving .track { display: flex; width: max-content; animation: k8-marquee var(--dur, 40s) linear infinite; }
+  .adopters.moving .marquee:hover .track { animation-play-state: paused; }
+  .adopters.moving .logos { flex: none; flex-wrap: nowrap; gap: 0 88px; max-width: none; margin: 0; padding: 0 88px 0 0; }
   /* Logos are shown as their owners publish them: resized only, no filters (envio's brand
      licence forbids effects, so the rule is the same for every logo). --h evens out the
      optical size of art with different padding and proportions. */
@@ -270,8 +277,8 @@ html { view-transition-name: none; }
     .pole.flip .tag { right: 30px; }
     .tag .share { font-size: 20px; }
     h2 { font-size: clamp(40px, 11vw, 54px); }
-    .adopters-in { grid-template-columns: 1fr; }
-    .logos { justify-content: flex-start; gap: 22px 32px; }
+    .logos { gap: 22px 36px; }
+    .adopters.moving .logos { gap: 0 56px; padding-right: 56px; }
     .story-in { gap: 12px; padding: 12px var(--gutter) 24px; }
     .story-stage { gap: 10px; }
     .steps li { font-size: clamp(28px, 8.2vw, 38px); }
