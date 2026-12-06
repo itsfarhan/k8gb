@@ -116,17 +116,18 @@ html { view-transition-name: none; }
   .pole.behind > * { opacity: 0; }
   .pole.hit .core { animation: k8-hit .6s var(--out); }
 
-  /* ---------- adopters: the logos drift past, edge to edge of the window ---------- */
+  /* ---------- adopters: the logos drift past inside the page column ---------- */
   /* Still, it is one centred row that wraps. home.js adds .moving (never under reduced motion):
-     the set repeats until half the track covers the window, so moving it by half loops cleanly.
-     No fade at the edges: the logos are never altered, they just leave the window. */
+     the set repeats until half the track covers the column, so moving it by half loops cleanly.
+     No fade at the ends and no filter: the logos are never altered (envio's brand licence forbids
+     effects), they just pass the column's edge. */
   .adopters { border-top: 1px solid var(--line); padding: 36px 0 44px; }
   .adopters-h { margin-bottom: 26px; padding-inline: var(--gutter); text-align: center; font: 500 15px/1.3 var(--sans); color: var(--ink-3); }
-  .marquee { overflow: hidden; }
-  .logos { list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px 56px; max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); }
+  .marquee { width: min(1240px, 100% - 2 * var(--gutter)); margin-inline: auto; overflow: hidden; }
+  .logos { list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px 56px; }
   .adopters.moving .track { display: flex; width: max-content; animation: k8-marquee var(--dur, 40s) linear infinite; }
   .adopters.moving .marquee:hover .track { animation-play-state: paused; }
-  .adopters.moving .logos { flex: none; flex-wrap: nowrap; gap: 0 88px; max-width: none; margin: 0; padding: 0 88px 0 0; }
+  .adopters.moving .logos { flex: none; flex-wrap: nowrap; gap: 0 88px; padding-right: 88px; }
   /* Logos are shown as their owners publish them: resized only, no filters (envio's brand
      licence forbids effects, so the rule is the same for every logo). --h evens out the
      optical size of art with different padding and proportions. */
