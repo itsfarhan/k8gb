@@ -7,7 +7,10 @@ import { seeded } from './rand.js';
 export const FLOOR = -2.3;                 // where a failed cluster comes to rest
 export const RADIUS = 1.55;                // how far each cluster sits from the middle
 export const PITCH = [-0.05, 0.85];        // how far the camera may tilt, in radians
-export const TOKEN_R = 0.34;               // a cluster token's radius
+export const TOKEN_R = 0.38;               // a cluster token's radius: its heptagon's corners
+export const COIN_DEPTH = 0.15;            // how thick a token is
+export const REST = COIN_DEPTH / 2;        // a fallen token lies flat, its middle this far above the floor
+const SIDES = 7;                           // k8gb's heptagon
 const CORNERS = { 'eu-west-1': [1, 1, 1], 'us-east-1': [-1, 1, -1], 'ap-south-1': [1, -1, -1], 'us-west-2': [-1, -1, 1] };
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -93,6 +96,41 @@ export function stepMesh(nodes, edges, dt, { wobble = true, time = 0, held = nul
     }
     n.p = n.p.map((p, k) => p + n.v[k] * dt);
     // a fallen token bounces a little and comes to rest touching the floor
-    if (!n.up && n.p[1] < FLOOR + TOKEN_R) { n.p[1] = FLOOR + TOKEN_R; n.v[1] *= -0.28; if (Math.abs(n.v[1]) < 0.2) n.v[1] = 0; }
+    if (!n.up && n.p[1] < FLOOR + REST) { n.p[1] = FLOOR + REST; n.v[1] *= -0.28; if (Math.abs(n.v[1]) < 0.2) n.v[1] = 0; }
   }
+}
+
+// A token is a k8gb heptagon: a seven-sided coin centred on `c`, its faces along `normal`, turned
+// `roll` radians in its own plane (0 puts a corner at the top). Returns both caps' corners.
+function coinBasis(normal) {
+  const n = norm(normal);
+  let up = sub([0, 1, 0], scale(n, n[1]));
+  if (Math.hypot(...up) < 1e-6) up = sub([0, 0, -1], scale(n, -n[2]));   // lying flat: "up" points away
+  const u = norm(up);
+  return { n, u, r: cross(u, n) };
+}
+const along = ({ u, r }, a, len) => [u[0] * Math.cos(a) * len + r[0] * Math.sin(a) * len, u[1] * Math.cos(a) * len + r[1] * Math.sin(a) * len, u[2] * Math.cos(a) * len + r[2] * Math.sin(a) * len];
+const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+
+export function coinCorners(c, normal, roll) {
+  const basis = coinBasis(normal), half = scale(basis.n, COIN_DEPTH / 2);
+  const ring = Array.from({ length: SIDES }, (_, k) => along(basis, roll + (k * 2 * Math.PI) / SIDES, TOKEN_R));
+  return { front: ring.map(o => add3(add3(c, half), o)), back: ring.map(o => add3(sub(c, half), o)) };
+}
+
+// The faces of that coin the camera can see, each with its outward normal for shading: one cap,
+// plus the sides turned towards the camera. The coin is convex, so these never overlap on screen
+// and can be painted in any order.
+export function coinFaces(c, normal, roll, cam) {
+  const basis = coinBasis(normal), { front, back } = coinCorners(c, normal, roll);
+  const seen = (nrm, p) => dot(nrm, sub(cam.pos, p)) > 0;
+  const fc = add3(c, scale(basis.n, COIN_DEPTH / 2));
+  const faces = [seen(basis.n, fc) ? { pts: front, normal: basis.n, cap: true } : { pts: back, normal: scale(basis.n, -1), cap: true }];
+  for (let k = 0; k < SIDES; k++) {
+    const j = (k + 1) % SIDES, nrm = along(basis, roll + ((k + 0.5) * 2 * Math.PI) / SIDES, 1);
+    const pts = [front[k], front[j], back[j], back[k]];
+    const m = scale(add3(add3(pts[0], pts[1]), add3(pts[2], pts[3])), 0.25);
+    if (seen(nrm, m)) faces.push({ pts, normal: nrm, cap: false });
+  }
+  return faces;
 }
