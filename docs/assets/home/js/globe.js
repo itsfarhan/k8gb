@@ -76,7 +76,7 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
   const { state } = fleet;
   const css = getComputedStyle(hero);
   const token = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
-  const INK = token('--ink', '#17140F'), RED = token('--red', '#DC0032'), AMBER = '#F09A2A';
+  const INK = token('--ink', '#17140F'), RED = token('--red', '#DC0032');
   const PAPER = token('--paper-3', '#FBF9F5'), FONT = token('--data', 'ui-monospace, monospace');
   const land = decodeLand(LAND);
   const sites = CLUSTERS.map(c => vec(...REGION_AT[c.id]));
@@ -274,14 +274,15 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
       } else if (l.from >= 0 && l.t < 1) { b = sites[l.from]; frac = 1 - inOut(l.t); } else continue;
       if (frac < 0.02) continue;
       const P = arcPoints(cNow, b, fan, frac).map(p => rotate(p, spin, TILT));
-      ctx.globalAlpha = 0.5; ctx.strokeStyle = RED; ctx.lineWidth = 1.1;
+      // resting lines are quiet grey; only the line carrying an answer turns red
+      ctx.globalAlpha = 0.26; ctx.strokeStyle = INK; ctx.lineWidth = 1;
       strokeArc(P, 0, P.length);
       if (pulseTok && pulseTok.k === l.k) {
         if (pulseTok.t < 1) {
-          // an amber tail behind a red head, travelling the line
+          // the answer travels from the query to its cluster, turning the line red behind it
           const i = Math.max(1, Math.round(inOut(pulseTok.t) * (P.length - 1)));
-          ctx.lineWidth = 2.4; ctx.strokeStyle = AMBER;
-          for (let s = 0; s < 3; s++) { ctx.globalAlpha = 0.3 + s * 0.3; strokeArc(P, Math.max(0, i - 12 + s * 4), i + 1); }
+          ctx.lineWidth = 1.8; ctx.strokeStyle = RED; ctx.globalAlpha = 0.9;
+          strokeArc(P, 0, i + 1);
           const q = P[i];
           if (q[2] > 0 || q[0] * q[0] + q[1] * q[1] > 1) {
             const [x, y] = project(q, disc);
