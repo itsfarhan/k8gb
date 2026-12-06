@@ -1,6 +1,6 @@
-// The pinned story: four steps, one line each, beside the mesh and the answer card. Scrolling
+// The pinned story: three steps, one line each, beside the mesh and the DNS answer. Scrolling
 // moves the step markers past the middle of the screen; the step rules live in story-steps.js.
-// With reduced motion there is no pin: the four lines show as a list and nothing fails on its own.
+// With reduced motion there is no pin: the three lines show as a list and nothing fails on its own.
 import { FAIL_AT, STORY_FAILS, enterStep, stepAt } from './story-steps.js';
 
 export function mountStory({ root, fleet, pinned, onStep }) {

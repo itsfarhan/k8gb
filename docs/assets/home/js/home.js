@@ -60,9 +60,9 @@ try {
   console.warn('k8gb: hero globe unavailable', err);
 }
 
-// the story: the answer card asks again as step 2 comes up; the mesh loads once the band is near
-const answerCard = mountAnswer({ root: $('#answer'), fleet, reduced: REDUCED, isStatic: opts.isStatic });
-mountStory({ root: $('#story'), fleet, pinned: !PREFERS_REDUCED, onStep: step => { if (step === 1) answerCard.ask(); } });
+// the story: the full answer starts a fresh TTL as step 2 comes up; the mesh loads once the band is near
+const answerCard = mountAnswer({ full: $('#answer-full'), compact: $('#answer'), fleet, reduced: REDUCED, isStatic: opts.isStatic });
+mountStory({ root: $('#story'), fleet, pinned: !PREFERS_REDUCED, onStep: step => { if (step === 1) answerCard.restart(); } });
 
 let meshStarted = false;
 new IntersectionObserver(async ([e]) => {

@@ -44,7 +44,7 @@
     </div>
   </section>
 
-  {#- One pinned band, four steps. The markers below the pin are what scrolling moves past;
+  {#- One pinned band, three steps. The markers below the pin are what scrolling moves past;
       story.js shows the step whose marker has crossed the middle of the screen. -#}
   <section class="story" id="story" aria-labelledby="story-h" data-step="0">
     <h2 id="story-h" class="sr-only">How k8gb keeps answering</h2>
@@ -55,9 +55,8 @@
             <li class="on">Every cluster runs k8gb <em>next to its own DNS.</em></li>
             <li>Ask any of them. <em>Only ready clusters answer.</em></li>
             <li>Lose one. <em>The rest keep answering.</em></li>
-            <li>No management cluster. <em>No single point of failure.</em></li>
           </ol>
-          <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
           <p class="story-hint">Drag to turn. Click a cluster to fail it.</p>
         </div>
         <div class="story-stage">
@@ -69,10 +68,15 @@
             <div class="qname" role="img"></div>
             <ul class="chips" aria-label="A records"></ul>
           </div>
+          <div class="answer-full" id="answer-full">
+            <div class="qname" role="img"></div>
+            <div class="ttl-row"><span>TTL</span><span class="ttl-bar" aria-hidden="true"><i></i></span><span class="ttl-s">30s</span></div>
+            <ol class="recs" aria-label="A records"></ol>
+          </div>
         </div>
       </div>
     </div>
-    <div class="markers" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="markers" aria-hidden="true"><i></i><i></i><i></i></div>
   </section>
 
   <section class="fits" id="fits" aria-labelledby="fits-h">
