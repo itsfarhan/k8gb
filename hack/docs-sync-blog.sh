@@ -68,4 +68,7 @@ for version in "${versions[@]}"; do
   copy_missing_files "$site_dir/assets" "$ghpages_dir/$version/assets"
 done
 
+# Once every blog is in place: the shared theme, and links to pages a version lacks.
+python3 hack/docs_old_versions.py "$ghpages_dir"
+
 echo "Successfully synced blog to ${#versions[@]} version(s)"
