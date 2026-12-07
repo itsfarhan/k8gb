@@ -12,6 +12,8 @@ version. For each deployed version it:
   with master's navigation, so in v0.17.0 it links to pages that were only
   added in later releases. Those links now go to the latest release, or to
   master if the page isn't released yet.
+- adds a page for each year in the blog archive that opens the blog. The menus
+  in v0.17.0 to v1.0.1 link to the archive by year, and it's by month now.
 
 The versions' own docs pages are never edited.
 """
@@ -28,6 +30,18 @@ FALLBACKS = ('latest', 'master')
 # A relative link to a page, like ../splitbrain/#dns. Absolute URLs, root-relative
 # paths and bare fragments don't match.
 PAGE_LINK = re.compile(r'href="(?![a-zA-Z][a-zA-Z0-9+.-]*:|/|#)([^"#?]+/)([#?][^"]*)?"')
+# archive/<year>/index.html, so ../../ is the blog.
+YEAR_PAGE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>K8GB Blog</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=../../">
+</head>
+<body><a href="../../">K8GB Blog</a></body>
+</html>
+"""
 
 
 class OldVersionsError(Exception):
@@ -52,6 +66,13 @@ def fix_links(html, root, version, page_dir):
     return PAGE_LINK.sub(fix, html)
 
 
+def add_year_pages(blog):
+    for year in (blog / 'archive').glob('[0-9]*/'):
+        page = year / 'index.html'
+        if not page.exists():
+            page.write_text(YEAR_PAGE, encoding='utf-8')
+
+
 def update(root):
     """Update every version under `root`. Returns how many versions there are."""
     root = Path(root)
@@ -63,6 +84,7 @@ def update(root):
     for version in versions:
         if (version / THEME).is_file():
             shutil.copyfile(theme, version / THEME)
+        add_year_pages(version / 'blog')
         for page in (version / 'blog').rglob('*.html'):
             html = page.read_text(encoding='utf-8')
             fixed = fix_links(html, root, version.name, page.parent.relative_to(root).as_posix())

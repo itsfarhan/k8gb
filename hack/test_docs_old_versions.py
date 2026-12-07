@@ -66,6 +66,18 @@ class DeployedTreeTest(unittest.TestCase):
         docs_old_versions.update(self.root)
         self.assertEqual(self.blog.read_text(encoding='utf-8'), once)
 
+    def test_archive_year_without_a_page_opens_the_blog(self):
+        write(self.root / 'v1' / 'blog' / 'archive' / '2025' / '12' / 'index.html', 'December 2025')
+        docs_old_versions.update(self.root)
+        year = self.root / 'v1' / 'blog' / 'archive' / '2025' / 'index.html'
+        self.assertIn('http-equiv="refresh" content="0; url=../../"', year.read_text(encoding='utf-8'))
+
+    def test_archive_year_with_a_page_keeps_it(self):
+        year = self.root / 'v1' / 'blog' / 'archive' / '2025' / 'index.html'
+        write(year, 'all of 2025')
+        docs_old_versions.update(self.root)
+        self.assertEqual(year.read_text(encoding='utf-8'), 'all of 2025')
+
     def test_every_version_gets_masters_theme(self):
         docs_old_versions.update(self.root)
         for version in ('v1', 'v2', 'master'):
