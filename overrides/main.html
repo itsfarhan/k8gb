@@ -1,6 +1,24 @@
 <!-- K8GB base template (Zensical, classic variant) -->
 {% extends "base.html" %}
 
+{#- Header and footer rules on every page. Homepage bands: their styles load only on the
+    homepage (page.url is "" there). The fonts come from stylesheets/extra.css. -#}
+{% block extrahead %}
+  {{ super() }}
+  {% include "partials/chrome-styles.html" %}
+  {% if page and page.url == "" %}
+    <link rel="stylesheet" href="{{ 'assets/home/home.css' | url }}">
+  {% endif %}
+{% endblock %}
+
+{#- The hero sits under the header, above the README content. -#}
+{% block tabs %}
+  {{ super() }}
+  {% if page and page.url == "" %}
+    {% include "partials/home-hero.html" %}
+  {% endif %}
+{% endblock %}
+
 {% block scripts %}
   {{ super() }}
   {#- page.url is "" only on the homepage. -#}
