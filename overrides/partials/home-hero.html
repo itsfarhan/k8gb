@@ -24,7 +24,10 @@
             <button type="button" data-mode="failover">Failover</button>
             <button type="button" data-mode="geoip">GeoIP</button>
           </div>
-          <p class="hint" id="hint"></p>
+          <div class="hint-row">
+            <p class="hint" id="hint"></p>
+            <button type="button" class="pause" aria-label="Pause animations" title="Pause animations"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M9 6v12M15 6v12"/><path class="play" d="M8 5.5v13l10.5-6.5z"/></svg></button>
+          </div>
         </div>
       </div>
     </div>
@@ -46,16 +49,17 @@
     </div>
   </section>
 
-  {#- One pinned band, three steps. The markers below the pin are what scrolling moves past;
-      story.js shows the step whose marker has crossed the middle of the screen. -#}
-  <section class="story" id="story" aria-labelledby="story-h" data-step="0">
+  {#- One band, three steps. It starts as a plain list (.flat); story.js pins it where there is room.
+      The markers below the pin are what scrolling moves past: the step shown is the last one whose
+      marker has crossed the middle of the screen. -#}
+  <section class="story flat" id="story" aria-labelledby="story-h" data-step="0">
     <h2 id="story-h" class="sr-only">How k8gb keeps answering</h2>
     <div class="story-pin">
       <div class="story-in">
         <div class="story-copy">
           <ol class="steps">
             <li class="on">Every cluster runs k8gb <em>next to its own DNS.</em></li>
-            <li>Ask any of them. <em>Only ready clusters answer.</em></li>
+            <li>Ask any of them. <em>Only ready clusters are in the answer.</em></li>
             <li>Lose one. <em>The rest keep answering.</em></li>
           </ol>
           <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>

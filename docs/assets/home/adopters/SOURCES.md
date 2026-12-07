@@ -4,7 +4,7 @@ The homepage shows the organizations listed in [ADOPTERS.md](../../../../ADOPTER
 Each logo is the company's own file, taken from its own website on 2026-12-05 and shown
 as published: same colours, no filters, only resized. The logos are trademarks of their
 owners. Absa is not in the strip: the CNCF website guidelines allow the homepage to say
-the project was originally created there, and the band says that in text.
+the project was originally created there, and the README below the strip says so in text.
 
 | Organization | File | Source |
 |---|---|---|
