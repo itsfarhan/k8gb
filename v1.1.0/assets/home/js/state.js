@@ -1,5 +1,6 @@
 // The shared fleet: which clusters are up, which are draining, and the current strategy.
-// Views subscribe and render from it; only user actions call fail/restore/setMode/reset.
+// Views subscribe and render from it. Every fail and restore says who made it, 'visitor' or
+// 'story', so only the visitor's own changes are read out to screen readers.
 import { CLUSTERS, MODES } from './strategy.js';
 
 export const DRAIN_MS = 2400; // probes fail now, resolvers keep the old answer until the TTL runs out
@@ -16,25 +17,25 @@ export function createFleet({
   const find = id => state.clusters.find(c => c.id === id);
   const emit = change => listeners.forEach(fn => fn(state, change));
 
-  function fail(id) {
+  function fail(id, by = 'visitor') {
     const c = find(id);
     if (!c || !c.up || c.draining) return;
     c.draining = true;
-    emit({ type: 'drain', id });
+    emit({ type: 'drain', id, by });
     drains.set(id, schedule(() => {
       drains.delete(id);
       c.draining = false; c.up = false;
-      emit({ type: 'down', id });
+      emit({ type: 'down', id, by });
     }, drainMs));
   }
 
-  function restore(id) {
+  function restore(id, by = 'visitor') {
     const c = find(id);
     if (!c) return;
-    if (c.draining) { cancel(drains.get(id)); drains.delete(id); c.draining = false; emit({ type: 'up', id }); return; }
+    if (c.draining) { cancel(drains.get(id)); drains.delete(id); c.draining = false; emit({ type: 'up', id, by }); return; }
     if (c.up) return;
     c.up = true;
-    emit({ type: 'up', id });
+    emit({ type: 'up', id, by });
   }
 
   return {
@@ -49,13 +50,6 @@ export function createFleet({
     fail,
     restore,
     toggle(id) { const c = find(id); if (c) (c.up && !c.draining ? fail : restore)(id); },
-    reset() {
-      drains.forEach(t => cancel(t)); drains.clear();
-      state.clusters.forEach(c => { c.up = true; c.draining = false; });
-      state.mode = 'roundRobin';
-      emit({ type: 'reset' });
-    },
-    isDefault: () => state.mode === 'roundRobin' && state.clusters.every(c => c.up && !c.draining),
   };
 }
 

@@ -1,17 +1,22 @@
-// The pinned story: three steps, one line each, beside the mesh and the DNS answer. Scrolling
-// moves the step markers past the middle of the screen; the step rules live in story-steps.js.
-// With reduced motion there is no pin: the three lines show as a list and nothing fails on its own.
-import { FAIL_AT, STORY_FAILS, enterStep, stepAt } from './story-steps.js';
+// The story: three steps, one line each, beside the mesh and the DNS answer. The band pins and
+// scrolling moves the step markers past the middle of the screen; the step rules live in
+// story-steps.js. With reduced motion, or on a screen too short to show the whole answer, there is
+// no pin: the three lines show as a list (.flat, also what shows without JavaScript) and nothing
+// fails on its own.
+import { STORY_FAILS, enterStep, stepAt } from './story-steps.js';
 
-export function mountStory({ root, fleet, pinned, onStep }) {
+const TOOLBAR = 120;   // a phone's browser bars change the height by less than this as you scroll
+
+export function mountStory({ root, fleet, reduced, onStep }) {
   const lines = [...root.querySelectorAll('.steps li')];
   const markers = [...root.querySelectorAll('.markers i')];
-  let step = -1, held = false, acting = false;
-  const storyCluster = () => fleet.state.clusters.find(c => c.id === STORY_FAILS);
+  const stage = root.querySelector('.story-stage'), card = root.querySelector('.answer-full');
+  let step = -1, held = false, flat = true, size = [0, 0];
+  if (reduced) return;
 
   // once the visitor brings the story's cluster back themselves, that failure is no longer the story's
   fleet.subscribe((_s, change) => {
-    if (change.type === 'reset' || (!acting && change.type === 'up' && change.id === STORY_FAILS)) held = false;
+    if (change.by === 'visitor' && change.type === 'up' && change.id === STORY_FAILS) held = false;
   });
 
   function show(next) {
@@ -19,19 +24,24 @@ export function mountStory({ root, fleet, pinned, onStep }) {
     step = next;
     root.dataset.step = String(step);
     lines.forEach((li, i) => li.classList.toggle('on', i === step));
-    const c = storyCluster();
+    const c = fleet.state.clusters.find(x => x.id === STORY_FAILS);
     const { action, held: nextHeld } = enterStep(step, { held, up: c.up && !c.draining });
     held = nextHeld;
-    acting = true;
-    if (action === 'fail') fleet.fail(STORY_FAILS);
-    if (action === 'restore') fleet.restore(STORY_FAILS);
-    acting = false;
+    if (action === 'fail') fleet.fail(STORY_FAILS, 'story');
+    if (action === 'restore') fleet.restore(STORY_FAILS, 'story');
     onStep?.(step);
   }
 
-  if (!pinned) { root.classList.add('flat'); lines.forEach(li => li.classList.add('on')); return { show }; }
+  const update = () => show(flat ? 0 : stepAt(markers.map(m => m.getBoundingClientRect().top), innerHeight));
+  // pin only where the full answer, the tallest thing on the stage, fits
+  function layout() {
+    size = [innerWidth, innerHeight];
+    root.classList.remove('flat');
+    flat = card.offsetHeight > stage.clientHeight;
+    root.classList.toggle('flat', flat);
+    update();
+  }
 
-  const update = () => show(stepAt(markers.map(m => m.getBoundingClientRect().top), innerHeight));
   // Checked once per frame while the page scrolls, not only when a marker crosses the middle line:
   // a jump (Page Down, a scrollbar drag, a reload part-way down) can carry a marker past that line
   // between two frames, and the step would stay behind.
@@ -42,7 +52,9 @@ export function mountStory({ root, fleet, pinned, onStep }) {
     requestAnimationFrame(() => { queued = false; update(); });
   };
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  update();
-  return { show, failAt: FAIL_AT };
+  addEventListener('resize', () => {
+    if (innerWidth !== size[0] || Math.abs(innerHeight - size[1]) >= TOOLBAR) layout(); else onScroll();
+  });
+  layout();
+  document.fonts?.ready.then(layout);
 }

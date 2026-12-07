@@ -9,24 +9,12 @@ export const CLUSTERS = [
 ];
 export const MODES = ['roundRobin', 'weighted', 'failover', 'geoip'];
 export const PRIMARY = 'eu-west-1';
-export const TTL_SECONDS = 30;
-
-// Where each region's callers go when their own region is out of the answer, nearest first.
-const NEAREST = {
-  'eu-west-1':  ['eu-west-1', 'us-east-1', 'ap-south-1', 'us-west-2'],
-  'us-east-1':  ['us-east-1', 'us-west-2', 'eu-west-1', 'ap-south-1'],
-  'ap-south-1': ['ap-south-1', 'eu-west-1', 'us-west-2', 'us-east-1'],
-  'us-west-2':  ['us-west-2', 'us-east-1', 'ap-south-1', 'eu-west-1'],
-};
 
 const indexOf = id => CLUSTERS.findIndex(c => c.id === id);
 const healthy = ups => ups.flatMap((up, i) => (up ? [i] : []));
 
-// Failover order: the primary first, then the rest in fleet order.
-function failoverTarget(ups) {
-  const order = [indexOf(PRIMARY), ...CLUSTERS.map((_, i) => i).filter(i => i !== indexOf(PRIMARY))];
-  return order.find(i => ups[i]);
-}
+// Failover: the primary alone while it is healthy, otherwise every other healthy cluster.
+const failoverTargets = ups => (ups[indexOf(PRIMARY)] ? [indexOf(PRIMARY)] : healthy(ups));
 
 // Integer percentages that always sum to 100 (largest remainder, ties go to fleet order).
 function toPercent(values) {
@@ -40,39 +28,23 @@ function toPercent(values) {
   return out;
 }
 
-// How hard each cluster pulls in the hero field. Failed clusters never pull.
-export function fieldStrengths(mode, ups) {
-  if (mode === 'failover') {
-    const t = failoverTarget(ups);
-    return ups.map((_, i) => (i === t ? 1.2 : 0));
-  }
-  if (mode === 'weighted') {
-    const max = Math.max(...CLUSTERS.map(c => c.weight));
-    return ups.map((up, i) => (up ? +(1.35 * Math.pow(CLUSTERS[i].weight / max, 1.2)).toFixed(3) : 0));
-  }
-  return ups.map(up => (up ? 1 : 0));
-}
-
 // Share of traffic per cluster as integer percent, or null when there is no global split (GeoIP).
 export function shares(mode, ups) {
   if (mode === 'geoip') return null;
   if (mode === 'failover') {
-    const t = failoverTarget(ups);
-    return ups.map((_, i) => (i === t ? 100 : 0));
+    const targets = failoverTargets(ups);
+    return toPercent(ups.map((_, i) => (targets.includes(i) ? 1 : 0)));
   }
   return toPercent(ups.map((up, i) => (up ? (mode === 'weighted' ? CLUSTERS[i].weight : 1) : 0)));
 }
 
 // The A records a resolver gets back, as cluster indexes in answer order.
-// tick: TTL periods elapsed (round robin rotation). rand: 0..1 draw (weighted). caller: region id (GeoIP).
+// tick: TTL periods elapsed (records rotate). rand: 0..1 draw (weighted). caller: region id (GeoIP).
 export function answer(mode, ups, { tick = 0, rand = 0, caller = 'eu-west-1' } = {}) {
   const live = healthy(ups);
   if (!live.length) return [];
-  if (mode === 'failover') return [failoverTarget(ups)];
-  if (mode === 'geoip') {
-    const pick = (NEAREST[caller] || NEAREST['eu-west-1']).map(indexOf).find(i => ups[i]);
-    return [pick];
-  }
+  // the cluster in the caller's region, or every healthy one when that region has none
+  if (mode === 'geoip' && ups[indexOf(caller)]) return [indexOf(caller)];
   if (mode === 'weighted') {
     const byWeight = [...live].sort((a, b) => CLUSTERS[b].weight - CLUSTERS[a].weight || a - b);
     const total = live.reduce((s, i) => s + CLUSTERS[i].weight, 0);
@@ -80,8 +52,23 @@ export function answer(mode, ups, { tick = 0, rand = 0, caller = 'eu-west-1' } =
     const first = live.find(i => (point -= CLUSTERS[i].weight) < 0) ?? live[live.length - 1];
     return [first, ...byWeight.filter(i => i !== first)];
   }
-  const start = tick % live.length;
-  return [...live.slice(start), ...live.slice(0, start)];
+  const targets = mode === 'failover' ? failoverTargets(ups) : live;
+  const start = tick % targets.length;
+  return [...targets.slice(start), ...targets.slice(0, start)];
+}
+
+// One line on what the strategy does with the clusters as they are now ([{ id, up, draining }]).
+export function hintFor(mode, clusters) {
+  const ups = clusters.map(c => c.up), live = healthy(ups);
+  if (!live.length) return 'No healthy cluster is left to answer.';
+  if (live.length === 1) return `Only ${CLUSTERS[live[0]].id} is healthy, so it gets every query.`;
+  if (mode === 'weighted') return `Traffic splits ${shares(mode, ups).filter((_, i) => ups[i]).join(' / ')} by weight.`;
+  if (mode === 'geoip') return live.length === ups.length ? 'Each caller gets the cluster in its own region.' : 'Callers whose region is out get every healthy cluster.';
+  if (mode === 'failover') {
+    const primary = clusters[indexOf(PRIMARY)];
+    return primary.up && !primary.draining ? `${PRIMARY} takes everything while it is healthy.` : `${PRIMARY} is out. The other healthy clusters take over.`;
+  }
+  return 'Every healthy cluster takes a turn.';
 }
 
 // A rough guess at the caller's region from their time zone. k8gb itself uses EDNS client subnet.
@@ -90,20 +77,4 @@ export function regionForTimeZone(tz = '') {
   if (/^America\//.test(tz)) return 'us-east-1';
   if (/^(Asia|Australia|Indian|Pacific)\//.test(tz)) return 'ap-south-1';
   return 'eu-west-1';
-}
-
-// The Gslb for a strategy, line by line. `live` marks the lines the strategy controls.
-export function gslbYaml(mode) {
-  const line = (text, live = false) => ({ text, live });
-  const head = [
-    'apiVersion: k8gb.io/v1beta1', 'kind: Gslb', 'metadata:', '  name: shop', 'spec:',
-    '  resourceRef:', '    apiVersion: networking.k8s.io/v1', '    kind: Ingress', '    name: shop', '  strategy:',
-  ].map(t => line(t));
-  const strategy = {
-    roundRobin: ['    type: roundRobin'],
-    weighted: ['    type: roundRobin', '    weight:', ...CLUSTERS.map(c => `      ${c.id}: ${c.weight}`)],
-    failover: ['    type: failover', `    primaryGeoTag: ${PRIMARY}`],
-    geoip: ['    type: geoip'],
-  }[mode];
-  return [...head, ...strategy.map(t => line(t, true))];
 }

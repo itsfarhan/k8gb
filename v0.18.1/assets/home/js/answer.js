@@ -47,7 +47,7 @@ function rows(list, cls) {
   });
 }
 
-export function mountAnswer({ full, compact, fleet, reduced, isStatic }) {
+export function mountAnswer({ full, compact, fleet, reduced, isStatic, isPaused }) {
   const { state } = fleet;
   const caller = regionForTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
   const autoplay = !reduced && !isStatic;
@@ -93,7 +93,7 @@ export function mountAnswer({ full, compact, fleet, reduced, isStatic }) {
 
   // a new strategy answers at once; health changes show now and settle at the next TTL
   fleet.subscribe((_s, change) => {
-    if (change.type === 'mode' || change.type === 'reset' || !autoplay) { compute(); ripples.forEach(r => r()); }
+    if (change.type === 'mode' || !autoplay) { compute(); ripples.forEach(r => r()); }
     render();
   });
 
@@ -101,7 +101,7 @@ export function mountAnswer({ full, compact, fleet, reduced, isStatic }) {
   new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); }).observe(full);
   function loop(now) {
     const dt = now - last; last = now;
-    if (visible && !document.hidden) {
+    if (visible && !document.hidden && !isPaused()) {
       elapsed += dt;
       if (elapsed >= PERIOD_MS) { elapsed = 0; ask(); }
       showTtl();

@@ -1,9 +1,9 @@
 // Hero: a slowly turning globe with lit continents. Field lines arc from a DNS query to the
 // clusters that answer it, as many lines to each cluster as its share of the answers. A plain
 // 2D canvas, so it draws in every browser, WebGL or not. The clusters are real buttons over it.
-import { CLUSTERS, PRIMARY, shares, answer, regionForTimeZone } from './strategy.js';
+import { CLUSTERS, shares, answer, hintFor, regionForTimeZone } from './strategy.js';
 import {
-  alloc, decodeLand, unproject, shade, vec, slerp, rotate, spinToFace, project, arcPoints, REGION_AT, CALLERS,
+  alloc, decodeLand, unproject, shade, vec, slerp, rotate, isVisible, spinToFace, project, arcPoints, REGION_AT, CALLERS,
   callerRegion, callerFor, spreadLabels, TILT, OPENING_SPIN,
 } from './globe-geo.js';
 import * as LAND from './globe-land.js';
@@ -24,16 +24,6 @@ const HALF = norm([LIGHT[0], LIGHT[1], LIGHT[2] + 1]);
 const LAND_LIT = [234, 190, 146], LAND_DIM = [176, 124, 92];
 const SEA_LIT = [247, 242, 233], SEA_DIM = [214, 203, 188];
 const ICE = [240, 235, 227];
-
-function hintFor(mode, clusters) {
-  const primary = clusters.find(c => c.id === PRIMARY);
-  if (mode === 'weighted') return 'Traffic splits 40 / 30 / 20 / 10 by weight.';
-  if (mode === 'geoip') return 'Each query goes to its closest healthy cluster.';
-  if (mode === 'failover') {
-    return primary.up && !primary.draining ? `${PRIMARY} takes everything while it is healthy.` : `${PRIMARY} is out. The next cluster takes over.`;
-  }
-  return 'Every healthy cluster takes a turn.';
-}
 
 function visitorRegion() {
   try { return regionForTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch { return 'eu-west-1'; }
@@ -71,7 +61,7 @@ function bakeTexture(size) {
   };
 }
 
-export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, drainMs }) {
+export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, drainMs, isPaused }) {
   const ctx = canvas.getContext('2d');
   const { state } = fleet;
   const css = getComputedStyle(hero);
@@ -112,12 +102,12 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
     if (reduced) { spin = target; spinTo = null; } else spinTo = target;
   }
 
-  // share of the 12 lines per cluster: the strategy's split, or for GeoIP the one nearest cluster
+  // share of the 12 lines per cluster: the strategy's split, or for GeoIP the clusters this caller gets
   function lineShares() {
     const ups = fleet.ups();
     if (state.mode !== 'geoip') return shares(state.mode, ups);
-    const [pick] = answer('geoip', ups, { caller: callerRegion(...CALLERS[caller]) });
-    return ups.map((_, i) => (i === pick ? 1 : 0));
+    const order = answer('geoip', ups, { caller: callerRegion(...CALLERS[caller]) });
+    return ups.map((_, i) => (order.includes(i) ? 1 : 0));
   }
 
   // keep lines that still have a place, move the rest to clusters that need more
@@ -160,7 +150,7 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
   // advance every animation by dt ms; true while something is still moving
   function step(dt, now) {
     let busy = !!drag;
-    const paused = hover || focused || !!drag;
+    const paused = hover || focused || !!drag || isPaused();
     if (spinTo !== null) {
       spin += (spinTo - spin) * (1 - Math.exp(-dt / 160));
       if (Math.abs(spinTo - spin) < 1e-3) { spin = spinTo; spinTo = null; } else busy = true;
@@ -169,7 +159,7 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
     if (cT < 1) { cT = Math.min(1, cT + dt / 1400); busy = true; }
     cNow = slerp(cFrom, vec(...CALLERS[caller]), inOut(cT));
     lines.forEach(l => { if (l.t < 1) { l.t = Math.min(1, l.t + dt / 900); busy = true; } });
-    if (!reduced && !pulseTok && now > nextTok) {
+    if (!reduced && !isPaused() && !pulseTok && now > nextTok) {
       const settled = lines.filter(l => l.to >= 0 && l.t >= 1);
       if (settled.length) pulseTok = { k: settled[Math.floor(Math.random() * settled.length)].k, t: 0 };
     }
@@ -211,7 +201,7 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
     let pen = false;
     for (let i = from; i < to; i++) {
       const q = P[i];
-      if (q[2] <= 0 && q[0] * q[0] + q[1] * q[1] <= 1) { pen = false; continue; }
+      if (!isVisible(q)) { pen = false; continue; }
       const [x, y] = project(q, disc);
       if (pen) ctx.lineTo(x, y); else ctx.moveTo(x, y);
       pen = true;
@@ -284,7 +274,7 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
           ctx.lineWidth = 1.8; ctx.strokeStyle = RED; ctx.globalAlpha = 0.9;
           strokeArc(P, 0, i + 1);
           const q = P[i];
-          if (q[2] > 0 || q[0] * q[0] + q[1] * q[1] > 1) {
+          if (isVisible(q)) {
             const [x, y] = project(q, disc);
             ctx.globalAlpha = 1; ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(x, y, 3.4, 0, TAU); ctx.fill();
           }

@@ -14,7 +14,7 @@ const lerp3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const unit = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
-export function mountMesh({ stage, canvas, labelsEl, fleet, reduced }) {
+export function mountMesh({ stage, canvas, labelsEl, fleet, reduced, isPaused }) {
   const ctx = canvas.getContext('2d');
   const nodes = createNodes(), edges = createEdges(nodes);
   nodes.forEach(n => { n.glaze = 1; n.draining = false; n.dir = [0, 1]; n.size = [0, 0]; n.face = null; n.roll = 0; });
@@ -217,18 +217,22 @@ export function mountMesh({ stage, canvas, labelsEl, fleet, reduced }) {
     placeLabels(dt, shown);
   }
 
-  // one frame loop, only while the band is on screen; the mesh turns slowly on its own
+  // one frame loop, only while the band is on screen; the mesh turns slowly on its own. Paused, it
+  // holds still but a cluster the visitor fails still falls.
   let visible = false, running = false, last = 0, acc = 0;
   function frame(now) {
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
     last = now;
     if (started && appear < 1) appear = Math.min(1, appear + dt / 1.4);
     if (!reduced) {
-      simTime += dt;
+      const paused = isPaused();
       acc += dt;
-      while (acc > 1 / 120) { stepMesh(nodes, edges, 1 / 120, { time: simTime }); acc -= 1 / 120; }
-      edges.forEach(e => { e.t = (e.t + dt * e.speed) % 1; });
-      if (!drag) cam = makeCamera({ ...cam, yaw: cam.yaw + dt * 0.12 });
+      while (acc > 1 / 120) { stepMesh(nodes, edges, 1 / 120, { time: simTime, wobble: !paused }); acc -= 1 / 120; }
+      if (!paused) {
+        simTime += dt;
+        edges.forEach(e => { e.t = (e.t + dt * e.speed) % 1; });
+        if (!drag) cam = makeCamera({ ...cam, yaw: cam.yaw + dt * 0.12 });
+      }
     }
     draw(dt);
     if (visible && !document.hidden && !reduced) requestAnimationFrame(frame);

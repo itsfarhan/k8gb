@@ -19,11 +19,6 @@ export function decodeLand({ W, H, ROWS }) {
   return { w: W, h: H, cells };
 }
 
-// The mask cell under [lon, lat] in degrees. Longitude wraps; latitude clamps at the poles.
-export const landCol = (land, lon) => Math.floor((((lon + 180) % 360 + 360) % 360) / 360 * land.w) % land.w;
-export const landRow = (land, lat) => Math.min(land.h - 1, Math.max(0, Math.floor(((90 - lat) / 180) * land.h)));
-export const landAt = (land, lon, lat) => land.cells[landRow(land, lat) * land.w + landCol(land, lon)] === 1;
-
 // The place under a point (x, y) of the unit disc, for a globe leaned by `tilt` and not yet
 // turned: [lon, lat] in degrees, or null off the disc. Turning the globe by `spin` radians
 // moves every place east by that much, so the place shown there is lon - spin.

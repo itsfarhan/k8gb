@@ -16,6 +16,7 @@ const REDUCED = opts.isStatic || PREFERS_REDUCED;   // ?static draws settled fra
 const fleet = createFleet({ mode: opts.mode, down: opts.down, drainMs: REDUCED ? 0 : DRAIN_MS });
 const { state } = fleet;
 const Motion = window.Motion;
+home.classList.add('live');   // without this class the CSS hides what only works with JavaScript
 
 // the story pins under the site header, so keep its height in a variable the CSS can use
 function trackHeader() {
@@ -39,30 +40,32 @@ function renderStatus(_s, change = {}) {
   const live = state.clusters.filter(c => c.up).length, total = state.clusters.length;
   segButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
   const say = {
-    down: `${change.id} failed. ${live} of ${total} clusters answering.`,
+    down: `${change.id} failed. ${live} of ${total} clusters healthy.`,
     up: `${change.id} is back.`,
     mode: `Strategy: ${MODE_LABEL[state.mode]}.`,
-    reset: 'All clusters restored. Strategy: RoundRobin.',
   }[change.type];
-  if (say) $('#k8-announce').textContent = say;
+  // only what the visitor did: the story fails a cluster just because the page scrolled
+  if (say && change.by !== 'story') $('#k8-announce').textContent = say;
 }
 fleet.subscribe(renderStatus);
 renderStatus();
 
-// hero globe
-try {
-  const { mountGlobe } = await import('./globe.js');
-  mountGlobe({
-    hero: $('.hero'), canvas: $('#field'), polesEl: $('#poles'), stageEl: $('#stage'),
-    fleet, reduced: REDUCED, drainMs: REDUCED ? 0 : DRAIN_MS,
-  });
-} catch (err) {
-  console.warn('k8gb: hero globe unavailable', err);
-}
+// one button holds everything that moves by itself: the globe, the logos, the mesh and the TTL
+let paused = false;
+const isPaused = () => paused;
+const pauseBtn = $('.pause');
+pauseBtn.hidden = REDUCED;   // nothing moves by itself then
+pauseBtn.addEventListener('click', () => {
+  paused = !paused;
+  home.classList.toggle('paused', paused);
+  const label = paused ? 'Play animations' : 'Pause animations';
+  pauseBtn.setAttribute('aria-label', label);
+  pauseBtn.title = label;
+});
 
 // the story: the full answer starts a fresh TTL as step 2 comes up; the mesh loads once the band is near
-const answerCard = mountAnswer({ full: $('#answer-full'), compact: $('#answer'), fleet, reduced: REDUCED, isStatic: opts.isStatic });
-mountStory({ root: $('#story'), fleet, pinned: !PREFERS_REDUCED, onStep: step => { if (step === 1) answerCard.restart(); } });
+const answerCard = mountAnswer({ full: $('#answer-full'), compact: $('#answer'), fleet, reduced: REDUCED, isStatic: opts.isStatic, isPaused });
+mountStory({ root: $('#story'), fleet, reduced: PREFERS_REDUCED, onStep: step => { if (step === 1) answerCard.restart(); } });
 
 let meshStarted = false;
 new IntersectionObserver(async ([e]) => {
@@ -70,11 +73,22 @@ new IntersectionObserver(async ([e]) => {
   meshStarted = true;
   try {
     const { mountMesh } = await import('./mesh2d.js');
-    mountMesh({ stage: $('#mesh-stage'), canvas: $('#mesh-canvas'), labelsEl: $('#mesh-labels'), fleet, reduced: REDUCED });
+    mountMesh({ stage: $('#mesh-stage'), canvas: $('#mesh-canvas'), labelsEl: $('#mesh-labels'), fleet, reduced: REDUCED, isPaused });
   } catch (err) {
     console.warn('k8gb: mesh unavailable', err);
   }
 }, { rootMargin: '100% 0px' }).observe($('#story'));
+
+// hero globe
+try {
+  const { mountGlobe } = await import('./globe.js');
+  mountGlobe({
+    hero: $('.hero'), canvas: $('#field'), polesEl: $('#poles'), stageEl: $('#stage'),
+    fleet, reduced: REDUCED, drainMs: REDUCED ? 0 : DRAIN_MS, isPaused,
+  });
+} catch (err) {
+  console.warn('k8gb: hero globe unavailable', err);
+}
 
 // adopters: the logos drift past. The set repeats until one half of the track is as wide as the
 // column; an identical second half makes moving it by half a seamless loop. The copies are hidden
@@ -107,7 +121,7 @@ if (!REDUCED) mountMarquee();
 // copy command
 const copyBtn = $('.cmd button');
 copyBtn.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(copyBtn.dataset.copy); } catch { /* clipboard blocked: the command stays selectable */ }
+  try { await navigator.clipboard.writeText(copyBtn.dataset.copy); } catch { return; }   // blocked: the command stays selectable
   const label = copyBtn.querySelector('span');
   label.textContent = 'Copied';
   setTimeout(() => { label.textContent = 'Copy'; }, 1600);
