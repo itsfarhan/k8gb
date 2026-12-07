@@ -71,4 +71,3 @@ k8gb is a cloud native Global Server Load Balancing (GSLB) solution for Kubernet
 - [Code of Conduct](https://www.k8gb.io/latest/CODE_OF_CONDUCT/index.md)
 - [Security](https://www.k8gb.io/latest/SECURITY/index.md)
 - [Adopters](https://www.k8gb.io/latest/ADOPTERS/index.md)
-
