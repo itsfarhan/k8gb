@@ -65,6 +65,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: TEST ONLY fetch release tags
+        run: git fetch https://github.com/k8gb-io/k8gb.git 'refs/tags/*:refs/tags/*'
+
       - name: Set networking.istio.io/v1beta1 API version
         run: |
          find . -name "*.yaml" -exec sed -i 's/networking\.istio\.io\/v1/networking.istio.io\/v1beta1/g' {} +
