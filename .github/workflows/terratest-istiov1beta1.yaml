@@ -55,11 +55,15 @@ jobs:
             stefanprodan.github.io:443
             k8gb.io:443
             www.k8gb.io:443
+            localhost:9898
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+
+      - name: TEST ONLY fetch release tags
+        run: git fetch https://github.com/k8gb-io/k8gb.git 'refs/tags/*:refs/tags/*'
 
       - name: Set networking.istio.io/v1beta1 API version
         run: |
