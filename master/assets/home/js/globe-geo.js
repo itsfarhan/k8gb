@@ -111,27 +111,6 @@ export function callerRegion(lon, lat) {
 // Index of the first sample query that comes from `region`, so the hero can start near the visitor.
 export const callerFor = region => Math.max(0, CALLERS.findIndex(c => callerRegion(...c) === region));
 
-// How far down to move each label box { x0, x1, y0, h } so no two cover each other. The top
-// one stays put and each one below moves just clear of any it would cover, `gap` px apart.
-export function spreadLabels(boxes, gap = 6) {
-  const order = boxes.map((_, i) => i).sort((a, b) => boxes[a].y0 - boxes[b].y0 || a - b);
-  const top = boxes.map(b => b.y0), placed = [];
-  for (const i of order) {
-    const b = boxes[i];
-    for (let moved = true; moved;) {
-      moved = false;
-      for (const j of placed) {
-        const p = boxes[j];
-        const across = b.x0 < p.x1 && b.x1 > p.x0;
-        const covers = top[i] < top[j] + p.h + gap && top[i] + b.h + gap > top[j];
-        if (across && covers) { top[i] = top[j] + p.h + gap; moved = true; }
-      }
-    }
-    placed.push(i);
-  }
-  return top.map((t, i) => t - boxes[i].y0);
-}
-
 // Split n field lines across clusters in proportion to their shares (largest remainder,
 // ties go to fleet order). A cluster with no share gets no line.
 export function alloc(shares, n) {

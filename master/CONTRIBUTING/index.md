@@ -282,7 +282,7 @@ k8gb.io is built from this repository with [Zensical](<https://zensical.org>), w
 - **Targets outside `docs/`** (for example `adr/`): use a GitHub blob or tree URL.
 - **Symlinked nav pages**: keep paths correct for the real file; `hack/docs_build.py` rewrites them for the site path (see `docs/crossplane_globalapp.md`).
 
-`make docs-build-strict` fails the build if a markdown link does not resolve inside the docs tree.
+When adding a documentation page, list it in both `nav` and the `llmstxt` plugin's `sections` in `mkdocs.yml`. Check both lists manually. The strict build checks relative links and anchors but does not check for pages missing from navigation.
 
 Before opening a docs PR, run the same checks CI runs:
 
@@ -294,7 +294,7 @@ make docs-linkcheck
 make docs-test docs-build-strict
 ```
 
-`docs-linkcheck` uses [lychee](<https://github.com/lycheeverse/lychee>) with `lychee.toml`. `docs-test` runs the unit tests for `hack/docs_build.py`. `docs-build-strict` runs `zensical build --strict`, so nav orphans and missing relative links fail locally.
+`docs-linkcheck` uses [lychee](<https://github.com/lycheeverse/lychee>) with `lychee.toml`. `docs-test` runs the docs helper tests. `docs-build-strict` runs `zensical build --strict` and checks the generated homepage and `llms.txt` files.
 
 To preview the site while you edit, run `make docs-serve` and open http://localhost:8000. While it runs, `README.md`, `CONTRIBUTING.md` and the crossplane example README carry the rewritten links. Stop it with Ctrl+C before you commit: that puts the links back and keeps your edits, and it names any edited line whose links you should check.
 

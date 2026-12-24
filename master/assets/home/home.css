@@ -105,11 +105,10 @@ html { view-transition-name: none; }
   .pole:hover .core { transform: scale(1.25); }
   .pole.down .core { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ghost); }
   .pole.down .track { stroke: var(--ghost); stroke-dasharray: 2 5; }
-  .tag { position: absolute; left: 40px; top: 50%; transform: translateY(calc(-50% + var(--dy, 0px))); padding: 6px 11px 6px 9px; border-radius: 10px; background: rgba(251, 249, 245, .92); box-shadow: 0 0 0 1px var(--line), 0 10px 24px -14px rgba(60, 40, 20, .45); display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 8px; row-gap: 3px; white-space: nowrap; text-align: left; pointer-events: none; }
+  .tag { position: absolute; left: 50%; top: 50%; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))); padding: 6px 11px 6px 9px; border-radius: 10px; background: rgba(251, 249, 245, .92); box-shadow: 0 0 0 1px var(--line), 0 10px 24px -14px rgba(60, 40, 20, .45); display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 8px; row-gap: 3px; white-space: nowrap; text-align: left; pointer-events: none; }
   .tag b { font-family: var(--data); font-variation-settings: "MONO" 1; font-size: 13.5px; font-weight: 500; color: var(--ink); }
   .tag .share { grid-row: span 2; font: 400 26px/1 var(--serif); color: var(--red); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .tag .pods { font: 400 12.5px/1 var(--sans); color: var(--ink-3); }
-  .pole.flip .tag { left: auto; right: 40px; }
   .pole.down .tag .share { color: var(--ink-3); }
   .pole.down .tag b { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--red); }
   /* pods only when something is wrong: four "3/3 pods ready" lines would crowd the globe */
@@ -284,9 +283,7 @@ html { view-transition-name: none; }
     /* All four strategies stay visible on a phone: two rows of two, never a strip that hides one off the edge. */
     .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
     .seg button { min-height: 44px; }
-    /* labels sit 30px off the mark on phones (globe.js uses the same gap) */
-    .tag { left: 30px; padding: 5px 9px; }
-    .pole.flip .tag { right: 30px; }
+    .tag { padding: 5px 9px; }
     .tag .share { font-size: 20px; }
     h2 { font-size: clamp(40px, 11vw, 54px); }
     .logos { gap: 22px 36px; }

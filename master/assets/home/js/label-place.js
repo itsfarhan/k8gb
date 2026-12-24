@@ -1,6 +1,6 @@
-// Where a mesh label goes, in screen pixels. Every thread in the mesh runs between two clusters,
-// so the side of a cluster that faces away from the rest of the fleet is the side with no threads.
-// Pure maths with no DOM, shared by the 3D band and its flat fallback.
+// Where a cluster's label goes, in screen pixels, for the mesh and the globe. Every thread in the
+// mesh runs between two clusters, so the side of a cluster that faces away from the rest of the
+// fleet is the side with no threads. Pure maths with no DOM.
 
 export function centroidOf(points) {
   const n = points.length || 1;
@@ -25,32 +25,35 @@ export function placeLabel({ at: [x, y], dir: [dx, dy], radius, size: [w, h], bo
   };
 }
 
-// Every label at once. `nodes` is [{ at: [x, y], radius, size: [w, h], prev?: [dx, dy] }] in stage
-// pixels; threads are assumed between every pair of nodes. Returns [{ x, y, dir }] in node order.
+// Every label at once. `nodes` is [{ at: [x, y], radius, size: [w, h], prev?: [dx, dy], side?: [dx, dy] }]
+// in stage pixels. `side` is where the label would like to be; without it, away from the group.
+// `linked` says a thread runs between every pair of nodes. Returns [{ x, y, dir }] in node order.
 //
 // "Away from the centroid" is clear for a cluster on the outside of the group, but when the mesh
 // turns, one cluster can project inside the triangle of the other three and that rule points it
 // at a neighbour. So each label tries a ring of sides and takes the cheapest: covering a cluster
-// or an earlier label is ruled out, sitting on a thread costs a lot, leaving the side it already
-// has costs a fixed amount (so a clear side is kept and labels don't creep), and facing back into
-// the group costs a little.
+// or an earlier label is ruled out, sitting on a thread or nearer to another cluster than to its
+// own costs a lot, leaving the side it already has costs a fixed amount (so a clear side is kept
+// and labels don't creep), and facing away from its preferred side costs a little.
 const SIDES = 24;
-const COST = { cover: 1000, thread: 60, move: 3, turn: 2, inward: 2 };
+const COST = { cover: 1000, thread: 60, astray: 40, move: 3, turn: 2, inward: 2 };
 
-export function layoutLabels({ nodes, bounds, gap = 8, pad = 4 }) {
+export function layoutLabels({ nodes, bounds, gap = 8, pad = 4, linked = true }) {
   const centre = centroidOf(nodes.map(n => n.at));
-  const threads = nodes.flatMap((a, i) => nodes.slice(i + 1).map(b => [a.at, b.at]));
+  const threads = !linked ? [] : nodes.flatMap((a, i) => nodes.slice(i + 1).map(b => [a.at, b.at]));
   const placed = [];
   for (const n of nodes) {
-    const away = awayFrom(n.at, centre, n.prev);
+    const away = n.side ?? awayFrom(n.at, centre, n.prev);
     const ring = Array.from({ length: SIDES }, (_, k) => [Math.cos((k / SIDES) * 2 * Math.PI), Math.sin((k / SIDES) * 2 * Math.PI)]);
     let best = null;
     for (const dir of [away, ...(n.prev ? [n.prev] : []), ...ring]) {
       const p = placeLabel({ at: n.at, dir, radius: n.radius, size: n.size, bounds, gap, pad });
       const box = boxAround(p, n.size, 3);
-      const covers = nodes.filter(m => distToBox(m.at, box) <= m.radius).length + placed.filter(q => overlaps(box, q.box)).length;
+      const reach = nodes.map(m => distToBox(m.at, box) - m.radius), own = reach[nodes.indexOf(n)];
+      const covers = reach.filter(d => d <= 0).length + placed.filter(q => overlaps(box, q.box)).length;
+      const astray = reach.filter(d => d < own).length;
       const crossings = threads.filter(([a, b]) => segmentHitsBox(a, b, box)).length;
-      const cost = COST.cover * covers + COST.thread * crossings
+      const cost = COST.cover * covers + COST.thread * crossings + COST.astray * astray
         + (n.prev && dot(dir, n.prev) < .999 ? COST.move + COST.turn * (1 - dot(dir, n.prev)) : 0)
         + COST.inward * (1 - dot(dir, away));
       if (!best || cost < best.cost) best = { cost, dir, p, box };

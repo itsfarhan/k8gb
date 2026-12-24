@@ -4,14 +4,16 @@
 import { CLUSTERS, shares, answer, hintFor, regionForTimeZone } from './strategy.js';
 import {
   alloc, decodeLand, unproject, shade, vec, slerp, rotate, isVisible, spinToFace, project, arcPoints, REGION_AT, CALLERS,
-  callerRegion, callerFor, spreadLabels, TILT, OPENING_SPIN,
+  callerRegion, callerFor, TILT, OPENING_SPIN,
 } from './globe-geo.js';
+import { layoutLabels, placeLabel, turnToward } from './label-place.js';
 import * as LAND from './globe-land.js';
 
 const LINES = 12;
 const TURN_MS = 72000;          // one full turn of the globe
 const CALLER_MS = 7000;         // how long the query stays in one place
 const TEX_MAX = 560;            // the globe texture is drawn at most this many px across, then scaled
+const MARK = 16;                // px from the middle of a cluster's dot to the edge of its halo
 const TAU = Math.PI * 2;
 const inOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -78,7 +80,7 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
   let caller = callerFor(visitorRegion()), cFrom = vec(...CALLERS[caller]), cNow = cFrom, cT = 1, callerClock = 0;
   let pulseTok = null, nextTok = 0;
   const lines = Array.from({ length: LINES }, (_, k) => ({ k, to: -1, from: -1, t: 1 }));
-  const front = CLUSTERS.map(() => true), shift = CLUSTERS.map(() => 0);
+  const front = CLUSTERS.map(() => true), side = CLUSTERS.map(() => null);   // side: where each label is
   let tagSize = CLUSTERS.map(() => [0, 0]);
   const measureTags = () => { tagSize = poles.map(b => { const t = b.querySelector('.tag'); return [t.offsetWidth, t.offsetHeight]; }); };
 
@@ -288,26 +290,27 @@ export function mountGlobe({ hero, canvas, polesEl, stageEl, fleet, reduced, dra
     placePoles();
   }
 
-  // each mark sits on its region; its label goes to the right (left near the edge of the hero)
-  // and moves down, easing, when it would cover another label
+  // each mark sits on its region; its label goes to the right, or round to a side that is clear of
+  // the other clusters and their labels (label-place.js picks it). Labels stay over the globe's
+  // column, off the copy beside it.
   function placePoles() {
-    const boxes = [], shown = [];
+    const left = Math.max(0, disc.cx - disc.R * 1.3), top = disc.cy - disc.R * 1.15;
+    const bounds = { w: Math.min(W, disc.cx + disc.R * 1.3) - left, h: disc.R * 2.3 }, gap = narrow ? 8 : 14;
+    const nodes = [];
     sites.forEach((p, i) => {
-      const q = rotate(p, spin, TILT), [x, y] = project(q, disc), b = poles[i], [w, h] = tagSize[i];
-      const gap = narrow ? 30 : 40, flip = x + gap + w + 8 > W;  // gap: the label offset in home.css
+      const q = rotate(p, spin, TILT), [x, y] = project(q, disc), b = poles[i];
       front[i] = q[2] > 0.06;
       b.classList.toggle('behind', !front[i]);
-      b.classList.toggle('flip', flip);
       b.style.left = `${x}px`; b.style.top = `${y}px`;
-      if (!front[i]) return;
-      const x0 = flip ? x - gap - w : x + gap;
-      boxes.push({ x0, x1: x0 + w, y0: y - h / 2, h });
-      shown.push(i);
+      if (front[i]) nodes.push({ i, at: [x - left, y - top], radius: MARK, size: tagSize[i], prev: side[i] ?? undefined, side: [1, 0] });
+      else side[i] = null;
     });
-    const dy = spreadLabels(boxes, 6);
-    shown.forEach((i, k) => {
-      shift[i] = reduced ? dy[k] : shift[i] + (dy[k] - shift[i]) * 0.25;
-      poles[i].style.setProperty('--dy', `${shift[i].toFixed(1)}px`);
+    layoutLabels({ nodes, bounds, gap, linked: false }).forEach(({ dir }, k) => {
+      const { i, at, size } = nodes[k];
+      side[i] = side[i] && !reduced ? turnToward(side[i], dir, 0.2) : dir;
+      const { x, y } = placeLabel({ at, dir: side[i], radius: MARK, size, bounds, gap });
+      poles[i].style.setProperty('--dx', `${(x - at[0]).toFixed(1)}px`);
+      poles[i].style.setProperty('--dy', `${(y - at[1]).toFixed(1)}px`);
     });
   }
 

@@ -4,7 +4,7 @@
 
 <!doctype html>
 <html lang="en" class="no-js">
-  <head><meta name="robots" content="noindex">
+  <head>
     
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,7 +13,7 @@
       
       
       
-        <link rel="canonical" href="https://itsfarhan.github.io/k8gb/master/CONTRIBUTING/">
+        <link rel="canonical" href="https://k8gb.io/master/CONTRIBUTING/">
       
       
       
@@ -164,7 +164,6 @@
   }
 </style>
   <style>.k8gb-agent-hint{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}</style>
-  
 
   </head>
   
@@ -204,7 +203,7 @@
      search, the colour toggle and one GitHub link. The sections live here rather than in the
      theme's separate tabs row, which hides itself on scroll (see partials/tabs.html). -->
 
-<aside class="md-banner" data-k8-preview><div class="md-banner__inner md-grid md-typeset">Preview of the redesign proposed in <a href="https://github.com/k8gb-io/k8gb/issues/2686" style="white-space:nowrap">k8gb-io/k8gb#2686</a>. The real site is <a href="https://k8gb.io" style="white-space:nowrap">k8gb.io</a>.</div></aside><header class="md-header k8-bar" data-md-component="header">
+<header class="md-header k8-bar" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
     <!-- Mobile navigation button -->
     <label class="md-header__button md-icon" for="__drawer">
@@ -212,7 +211,7 @@
     </label>
 
     <!-- Logo -->
-    <a href="https://itsfarhan.github.io/k8gb/master/" title="K8GB - Kubernetes Global Balancer" class="md-header__button md-logo" aria-label="K8GB - Kubernetes Global Balancer" data-md-component="logo">
+    <a href="https://k8gb.io/master" title="K8GB - Kubernetes Global Balancer" class="md-header__button md-logo" aria-label="K8GB - Kubernetes Global Balancer" data-md-component="logo">
       
   <img src="../images/k8gb-icon-color.svg" alt="K8GB - Kubernetes Global Balancer">
 
@@ -4134,8 +4133,9 @@ on where the file lives:</p>
 <li><strong>Symlinked nav pages</strong>: keep paths correct for the real file; <code>hack/docs_build.py</code>
   rewrites them for the site path (see <code>docs/crossplane_globalapp.md</code>).</li>
 </ul>
-<p><code>make docs-build-strict</code> fails the build if a markdown link does not resolve
-inside the docs tree.</p>
+<p>When adding a documentation page, list it in both <code>nav</code> and the <code>llmstxt</code> plugin's
+<code>sections</code> in <code>mkdocs.yml</code>. Check both lists manually. The strict build checks
+relative links and anchors but does not check for pages missing from navigation.</p>
 <p>Before opening a docs PR, run the same checks CI runs:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Install once: https://lychee.cli.rs (or `brew install lychee`)</span>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>make<span class="w"> </span>docs-linkcheck
@@ -4143,7 +4143,9 @@ inside the docs tree.</p>
 <a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Install once (Python 3.11+): pip install -r hack/docs-requirements.txt</span>
 <a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>make<span class="w"> </span>docs-test<span class="w"> </span>docs-build-strict
 </code></pre></div>
-<p><code>docs-linkcheck</code> uses <a href="https://github.com/lycheeverse/lychee">lychee</a> with <code>lychee.toml</code>. <code>docs-test</code> runs the unit tests for <code>hack/docs_build.py</code>. <code>docs-build-strict</code> runs <code>zensical build --strict</code>, so nav orphans and missing relative links fail locally.</p>
+<p><code>docs-linkcheck</code> uses <a href="https://github.com/lycheeverse/lychee">lychee</a> with
+<code>lychee.toml</code>. <code>docs-test</code> runs the docs helper tests. <code>docs-build-strict</code> runs
+<code>zensical build --strict</code> and checks the generated homepage and <code>llms.txt</code> files.</p>
 <p>To preview the site while you edit, run <code>make docs-serve</code> and open http://localhost:8000.
 While it runs, <code>README.md</code>, <code>CONTRIBUTING.md</code> and the crossplane example README carry
 the rewritten links. Stop it with Ctrl+C before you commit: that puts the links back
@@ -4369,7 +4371,7 @@ as part of the release. These files follows this naming pattern:
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 09:38:29 UTC">December 7, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 18, 2026 23:49:33 UTC">December 18, 2026</span>
   </span>
 
     
@@ -4408,11 +4410,13 @@ as part of the release. These files follows this naming pattern:
       </main>
       
         
+
+
 <footer class="md-footer k8-footer">
   <div class="md-footer-meta">
     <div class="md-grid k8-footer__inner">
       <div class="k8-footer__project">
-        <a class="k8-footer__name" href="https://itsfarhan.github.io/k8gb/master/">
+        <a class="k8-footer__name" href="https://k8gb.io/master">
           
   <img src="../images/k8gb-icon-color.svg" alt="K8GB - Kubernetes Global Balancer">
 
@@ -4486,7 +4490,7 @@ as part of the release. These files follows this naming pattern:
     </div>
     
       <div class="md-grid k8-footer__legal">
-        Copyright k8gb a Series of LF Projects, LLC<br> For website terms of use, trademark policy and other project policies please see <a href="https://lfprojects.org/policies/">lfprojects.org/policies/</a>.<br> Code licensed under <a href="https://github.com/k8gb-io/k8gb/blob/master/LICENSE">Apache 2.0</a>.<br> The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/legal/trademark-usage">Trademark Usage</a> page.
+        © 2025 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/legal/trademark-usage">Trademark Usage</a> page.
       </div>
     
   </div>

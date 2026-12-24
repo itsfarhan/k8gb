@@ -159,9 +159,3 @@ You can also find recordings from our community meetings at [k8gb youtube channe
 ## Contributing
 
 See [CONTRIBUTING](<https://www.k8gb.io/latest/CONTRIBUTING/index.md>)
-
----
-
-We are a [Cloud Native Computing Foundation](<https://www.cncf.io/>) project.
-
-![CNCF logo](<https://raw.githubusercontent.com/cncf/artwork/main/other/cncf/horizontal/color/cncf-color.svg#gh-light-mode-only>) ![CNCF logo](<https://raw.githubusercontent.com/cncf/artwork/main/other/cncf/horizontal/color-whitetext/cncf-color-whitetext.svg#gh-dark-mode-only>)
